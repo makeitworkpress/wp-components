@@ -108,9 +108,9 @@ Intentional 2.0 changes are listed in README "Upgrading from 1.x". Add to that l
 
 ## Build and checks
 ```bash
-npm ci
+npm ci            # requires Node.js 20 or higher
 npm run build                                   # also regenerates src/assets/version.php
-npx -p typescript@5 tsc --noEmit -p tsconfig.json
+npm run typecheck
 find src -name '*.php' -exec php -l {} \;       # PHP 8.0+ syntax
 ```
 Commit the `public/` output together with the source changes.

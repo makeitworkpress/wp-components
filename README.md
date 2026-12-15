@@ -165,10 +165,10 @@ When `blocks` is enabled, each component (except `callback` and `string`) is reg
 ## Development
 
 ```bash
-npm ci
+npm ci            # requires Node.js 20 or higher
 npm run build   # builds public/ (scripts, styles and block editor scripts)
 npm run dev     # watch mode
-npx -p typescript@5 tsc --noEmit -p tsconfig.json   # type check
+npm run typecheck   # TypeScript type check
 ```
 
 See [AGENTS.md](AGENTS.md) for the architecture, conventions and backwards compatibility rules.
