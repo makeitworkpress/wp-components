@@ -29,8 +29,10 @@ export interface BaseAttributes {
 }
 
 interface BaseAttributesPanelProps {
-  attributes: Partial<BaseAttributes>;
-  setAttributes: (attrs: Partial<BaseAttributes>) => void;
+  attributes: Record<string, any>;
+  setAttributes: (attrs: Record<string, any>) => void;
+  /** Base attributes redefined by the component (such as a boolean grid) that should not be shown here */
+  exclude?: (keyof BaseAttributes)[];
 }
 
 const ALIGN_OPTIONS = [
@@ -115,6 +117,7 @@ const HOVER_OPTIONS = [
 export default function BaseAttributesPanel({
   attributes,
   setAttributes,
+  exclude = [],
 }: BaseAttributesPanelProps) {
   const {
     align = "",
@@ -164,12 +167,14 @@ export default function BaseAttributesPanel({
           options={POSITION_OPTIONS}
           onChange={(value: string) => setAttributes({ position: value })}
         />
-        <TextControl
-          label={__("Grid", "wp-components")}
-          value={grid}
-          onChange={(value: string) => setAttributes({ grid: value })}
-          help={__("Grid column classes", "wp-components")}
-        />
+        {!exclude.includes("grid") && (
+          <TextControl
+            label={__("Grid", "wp-components")}
+            value={grid}
+            onChange={(value: string) => setAttributes({ grid: value })}
+            help={__("Grid column classes", "wp-components")}
+          />
+        )}
       </PanelBody>
 
       <PanelBody title={__("Dimensions", "wp-components")} initialOpen={false}>

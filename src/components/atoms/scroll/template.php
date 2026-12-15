@@ -6,6 +6,6 @@
 
 <a <?php echo $attributes; ?>>
     <?php if ($atom["icon"]) { ?>
-        <i class="<?php echo $atom["icon"]; ?> fa-3x hvr-icon"></i>
+        <i class="<?php echo esc_attr($atom["icon"]); ?> fa-3x hvr-icon"></i>
     <?php } ?>
 </a>

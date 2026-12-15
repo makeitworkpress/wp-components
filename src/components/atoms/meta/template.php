@@ -10,13 +10,13 @@ if (!$atom["meta"]) {
 <div <?php echo $attributes; ?>>
     <?php
     if ($atom["before"]) {
-        echo $atom["before"];
+        echo wp_kses_post($atom["before"]);
     }
 
-    echo $atom["meta"];
+    echo is_scalar($atom["meta"]) ? wp_kses_post((string) $atom["meta"]) : "";
 
     if ($atom["after"]) {
-        echo $atom["after"];
+        echo wp_kses_post($atom["after"]);
     }
     ?>
 </div>

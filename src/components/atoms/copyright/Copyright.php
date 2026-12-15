@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Copyright extends Component
 {
+    protected static $merge_deep = false;
+
     public static $block = [
         "name" => "wpc/copyright",
         "title" => "Copyright",
@@ -21,17 +23,13 @@ class Copyright extends Component
 
     public static $atts = [
         "copyright" => ["type" => "string", "default" => "©"],
-        "date" => ["type" => "string", "default" => ""],
+        "date" => ["type" => "string", "default" => ""], // Defaults to the current year
         "itemtype" => ["type" => "string", "default" => "http://schema.org/Organization"],
         "name" => ["type" => "string", "default" => ""],
     ];
 
-    protected function prepare_attributes(array $atom): array
+    protected static function runtime_defaults(): array
     {
-        if (empty($atom["date"])) {
-            $atom["date"] = date("Y");
-        }
-
-        return $atom;
+        return ["date" => date("Y")];
     }
 }

@@ -1,266 +1,332 @@
 <?php
 /**
- * Contains the class abstraction for our components
+ * Contains the class abstraction for our components (atoms and molecules)
+ *
+ * Each component lives in its own folder: src/components/{atoms|molecules}/{name}/
+ * - {ClassName}.php  The component class extending this class. Defines the block settings and attribute schema.
+ * - template.php     The template, which receives $atom or $molecule (the properties) and $attributes (the rendered html attributes).
+ * - edit.tsx         Optional block editor interface. Compiled to public/blocks/wpc-{name}-edit.min.js.
+ * - scripts.ts       Optional front-end script, bundled through src/assets/scripts/scripts.ts.
+ * - styles.less      Optional styles, bundled through src/assets/styles/styles.less.
  */
 namespace MakeitWorkPress\WP_Components\Components;
-use WP_Error as WP_Error;
+
+use MakeitWorkPress\WP_Components\Build;
+use MakeitWorkPress\WP_Components\Props;
+use ReflectionClass;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
 abstract class Component
 {
     /**
-     * Contains the called class name
-     * @access private
-     */
-    private $component;
-
-    /**
-     * Contains the component-specific attributes, defined in child classes.
-     * Matches the WordPress register_block_type attributes format.
-     * @access public
-     */
-    public static $atts = [];
-
-    /**
-     * Contains the base attributes shared by every component.
-     * Matches the WordPress register_block_type attributes format.
-     * @access protected
-     */
-    protected static $base_atts = [
-        'align'      => ['type' => 'string',  'default' => ''],
-        'animation'  => ['type' => 'string',  'default' => ''],
-        'appear'     => ['type' => 'string',  'default' => ''],
-        'background' => ['type' => 'string',  'default' => ''],
-        'border'     => ['type' => 'string',  'default' => ''],
-        'boxshadow'  => ['type' => 'string',  'default' => ''],
-        'color'      => ['type' => 'string',  'default' => ''],
-        'display'    => ['type' => 'string',  'default' => ''],
-        'float'      => ['type' => 'string',  'default' => ''],
-        'grid'       => ['type' => 'string',  'default' => ''],
-        'height'     => ['type' => 'string',  'default' => ''],
-        'hover'      => ['type' => 'string',  'default' => ''],
-        'overlay'    => ['type' => 'string',  'default' => ''],
-        'parallax'   => ['type' => 'string',  'default' => ''],
-        'position'   => ['type' => 'string',  'default' => ''],
-        'rounded'    => ['type' => 'string',  'default' => ''],
-        'video'      => ['type' => 'string',  'default' => ''],
-        'width'      => ['type' => 'string',  'default' => ''],
-        'attributes' => [
-            'type' => 'object',
-            'default' => ['class' => ''],
-            'properties' => [
-                'class' => ['type' => 'string']
-            ]
-        ],
-
-    ];
-
-    /**
-     * Contains the general settings for the block,
-     * such as name, description, category, icon, keywords.
+     * Contains the general settings for the block, such as name, title, description, category, icon and keywords.
+     * If empty, the component is not registered as a block.
      * @access public
      */
     public static $block = [];
 
     /**
-     * Contains the custom properties, used in the template
+     * Contains the component-specific attributes, defined in child classes.
+     * Uses the register_block_type attributes format: ['key' => ['type' => 'string', 'default' => '']].
+     * Additional (internal) schema keys, stripped before block registration:
+     * 'rich' => true (string allows safe html), 'url' => true (string is an url), 'delegate' => true (sanitized by a nested component).
      * @access public
      */
-    private $props = [];
+    public static $atts = [];
 
     /**
-     * Contains the template
+     * Contains the base attributes shared by every component. See Props::COMMON_PROPERTIES.
      * @access protected
      */
-    private $template = "";
+    protected static $base_atts = [
+        "align" => ["type" => "string", "default" => ""],
+        "animation" => ["type" => "string", "default" => ""],
+        "appear" => ["type" => "string", "default" => ""],
+        "background" => ["type" => "string", "default" => ""],
+        "border" => ["type" => "string", "default" => ""],
+        "boxshadow" => ["type" => ["string", "object"], "default" => ""],
+        "color" => ["type" => "string", "default" => ""],
+        "display" => ["type" => "string", "default" => ""],
+        "float" => ["type" => "string", "default" => ""],
+        "grid" => ["type" => ["string", "boolean", "array"], "default" => ""],
+        "height" => ["type" => "string", "default" => ""],
+        "hover" => ["type" => "string", "default" => ""],
+        "overlay" => ["type" => ["string", "object"], "default" => ""],
+        "parallax" => ["type" => ["string", "boolean"], "default" => ""],
+        "position" => ["type" => "string", "default" => ""],
+        "rounded" => ["type" => ["string", "boolean"], "default" => ""],
+        "video" => ["type" => "string", "default" => "", "url" => true],
+        "width" => ["type" => "string", "default" => ""],
+        "attributes" => [
+            "type" => "object",
+            "default" => ["class" => ""],
+            "properties" => [
+                "class" => ["type" => "string"],
+            ],
+        ],
+    ];
 
     /**
-     * Contains the type of component
-     * @access private
+     * Whether properties are merged deeply with the defaults (Props::multi_parse_args) or shallowly (wp_parse_args).
+     * Components that used wp_parse_args in version 1 keep doing so for backwards compatibility.
+     * @access protected
      */
-    private $type;
+    protected static $merge_deep = true;
 
     /**
-     * Set up our parameters and component
+     * Contains the component name (the folder name), e.g. "archive-title"
+     * @access protected
+     */
+    protected $component = "";
+
+    /**
+     * Contains the custom properties, used in the template
+     * @access protected
+     */
+    protected $props = [];
+
+    /**
+     * Contains the path to the template
+     * @access protected
+     */
+    protected $template = "";
+
+    /**
+     * Contains the type of component, either atom or molecule
+     * @access protected
+     */
+    protected $type = "";
+
+    /**
+     * Set up our component
      *
-     * @param array     $params     The parameters for our material grid
-     * @param boolean   $format     If we want to query and format by default
-     * @param boolean   $render     If we want to render by default
+     * @param string    $type   The type of component, either atom or molecule
+     * @param array     $props  The custom properties for the component
      */
-    final public function __construct(
-        string $type,
-        array $props = [],
-    ) {
-
-        if (empty($props)) {
-            $props = [];
-        }
-
-        $this->component = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', (new ReflectionClass($this))->getShortName()));
-        $this->template = apply_filters(
+    final public function __construct(string $type, array $props = [])
+    {
+        $this->type = $type;
+        $this->component = static::get_name();
+        $this->template = (string) apply_filters(
             "components_" . $type . "_path",
-            WP_COMPONENTS_PATH .
-                "components/" .
-                $type .
-                "s/" .
-                $this->component .
-                "/template.php",
+            WP_COMPONENTS_PATH . "components/" . $type . "s/" . $this->component . "/template.php",
             $this->component,
         );
-
-        $this->parse_properties();
-        $this->props = apply_filters(
-            "wfr_components_props_" . $this->component,
-            $props,
-        );
-        $this->type = $type;
-    }
-
-    private function validate_properties($type, $properties) {
-        if (!in_array($type, ["atom", "molecule"])) {
-            new WP_Error(
-                "wrong",
-                __(
-                    "The type for rendering should be a molecule or atom.",
-                    "wpc",
-                ),
-            );
-        }
-
-        // Properties should be an array
-        if (!is_array($properties)) {
-            throw new WP_Error(
-                "wrong",
-                sprintf(
-                    __(
-                        "The properties for the molecule or atom called %s are not properly formatted as an array.",
-                        "wpc",
-                    ),
-                    $component,
-                ),
-            );
-        }
-
-        // If we have atom properties, they should have proper properties
-        if (isset($properties["atoms"]) && is_array($properties["atoms"])) {
-            foreach ($properties["atoms"] as $atom) {
-                if (!isset($atom["atom"])) {
-                    throw new WP_Error(
-                        "wrong",
-                        sprintf(
-                            __(
-                                "The custom atoms within %s are not properly formatted and miss the atom key.",
-                                "wpc",
-                            ),
-                            $component,
-                        ),
-                    );
-                }
-            }
-        }
+        $this->props = $this->parse_properties($props);
     }
 
     /**
-     * Returns the full set of attributes (base + child) for use with register_block_type.
-     * Usage: register_block_type('wpc/button', ['attributes' => Button::get_block_atts(), ...]);
+     * Returns the name of the component, which equals the name of the folder of the component class
      *
-     * @return array The merged attributes in WordPress register_block_type format
+     * @return string The component name, e.g. archive-title
+     */
+    public static function get_name(): string
+    {
+        return basename(dirname((string) (new ReflectionClass(static::class))->getFileName()));
+    }
+
+    /**
+     * Returns the settings for registering the component as a block with register_block_type.
+     *
+     * @return array The block settings, including the attributes. Empty if the component is not a block.
      */
     public static function get_block_settings(): array
     {
-
-        if(! isset(static::$block) || ! static::$block) {
+        if (empty(static::$block)) {
             return [];
         }
-        static::$block['attributes'] = self::get_component_atts();
 
-        return static::$block;
+        $settings = static::$block;
+        $settings["attributes"] = Props::clean_schema(static::get_component_atts());
+
+        return $settings;
     }
 
     /**
-     * Returns the full set of attributes (base + child) for use with register_block_type.
-     * Usage: register_block_type('wpc/button', ['attributes' => Button::get_block_atts(), ...]);
+     * Returns the full set of attributes (base + child). Child attributes replace base attributes with the same key,
+     * except for 'attributes' (the html attributes), whose definitions are merged.
      *
      * @return array The merged attributes in WordPress register_block_type format
      */
     public static function get_component_atts(): array
     {
-        return \MakeitWorkPress\WP_Components\Props::multi_parse_args(static::$atts, self::$base_atts);
+        $atts = self::$base_atts;
+
+        foreach (static::$atts as $key => $attribute) {
+            $atts[$key] = $key === "attributes" && isset($atts[$key])
+                ? Props::multi_parse_args($attribute, $atts[$key])
+                : $attribute;
+        }
+
+        return $atts;
     }
 
     /**
-     * Parses input props and attributes against the full attribute definitions (base + child).
-     * Extracts default values, deep merges input props on top, and applies backwards compatibility conversions.
+     * Returns the default property values of the component: the static defaults from $atts, overwritten by the runtime defaults.
+     *
+     * @return array The default properties
      */
-    private function parse_properties()
+    public static function get_default_properties(): array
     {
-        $this->props = \MakeitWorkPress\WP_Components\Props::convert_camels($this->props);
-        $this->props = \MakeitWorkPress\WP_Components\Props::sanitize_properties($this->props, static::get_component_atts());
-        $this->props = \MakeitWorkPress\WP_Components\Props::set_default_properties($this->component, $this->props, $this->type);
         $defaults = [];
 
         foreach (static::$atts as $key => $attribute) {
-            $defaults[$key] = $attribute['default'] ?? '';
+            if (array_key_exists("default", $attribute)) {
+                $defaults[$key] = $attribute["default"];
+            }
         }
 
-        $this->props = \MakeitWorkPress\WP_Components\Build::multi_parse_args($this->props, $defaults);
+        foreach (static::runtime_defaults() as $key => $value) {
+            $defaults[$key] = $value;
+        }
 
-        // Set the main component html tag attributes
-        $this->props = $this->prepare_attributes($this->props);
-        $this->props['attributes'] = \MakeitWorkPress\WP_Components\Props::attributes($this->props['attributes']);
-
+        return $defaults;
     }
 
     /**
-     * This function should prepare the attributes for the main html tag of the component
-     * @param array $type_props The properties of the component
-     * @return array The attributes of the component
+     * Defaults that can only be determined at render time, such as translated strings or values from the current post.
+     * These are only applied when a property is not given, just as in version 1 of the components.
+     *
+     * @return array The runtime defaults, keyed by property
      */
-    abstract protected function prepare_attributes(array $type_props): array;
+    protected static function runtime_defaults(): array
+    {
+        return [];
+    }
+
+    /**
+     * Allows components to convert legacy (nested) properties before they are parsed.
+     * Top-level camelCase keys are already converted to snake_case.
+     *
+     * @param array $props The properties
+     *
+     * @return array The converted properties
+     */
+    protected static function convert_legacy_properties(array $props): array
+    {
+        return $props;
+    }
+
+    /**
+     * Parses input props against the attribute definitions and defaults, and adds the generated classes and attributes.
+     *
+     * Order of execution (kept equal to version 1 where possible):
+     * 1. Legacy camelCase keys are converted
+     * 2. In a block (untrusted) render context, properties are sanitized according to the schema
+     * 3. Common properties are converted to classes/styles (Props::set_default_properties)
+     * 4. The components_{type}_properties filter is applied
+     * 5. Properties are merged with the defaults
+     * 6. The component specific preparation is executed (prepare_attributes)
+     *
+     * @param array $props The properties as given
+     *
+     * @return array The parsed properties
+     */
+    private function parse_properties(array $props): array
+    {
+        $props = Props::convert_camels($props);
+        $props = static::convert_legacy_properties($props);
+
+        if (Build::is_sanitizing()) {
+            $props = Props::sanitize_properties($props, static::get_component_atts());
+        }
+
+        $props = Props::set_default_properties($this->component, $props, $this->type);
+        $props = apply_filters("components_" . $this->type . "_properties", $props, $this->component);
+
+        $defaults = static::get_default_properties();
+        $props = static::$merge_deep ? Props::multi_parse_args($props, $defaults) : wp_parse_args($props, $defaults);
+
+        return $this->prepare_attributes($props);
+    }
+
+    /**
+     * Prepares the component specific properties and the attributes for the main html tag of the component
+     *
+     * @param array $props The properties of the component
+     *
+     * @return array The prepared properties
+     */
+    protected function prepare_attributes(array $props): array
+    {
+        return $props;
+    }
+
+    /**
+     * Adds default html attributes to the main element, without overwriting attributes given by the developer.
+     * If $enabled is false, the attributes are removed instead, such as schema microdata when schema is disabled.
+     * This mirrors the behaviour of version 1, where these attributes were part of the defaults.
+     *
+     * @param array $props      The properties of the component
+     * @param array $attributes The default attributes, as name => value
+     * @param bool  $enabled    Whether the attributes should be added or removed
+     *
+     * @return array The properties with the updated attributes
+     */
+    protected function default_attributes(array $props, array $attributes, bool $enabled = true): array
+    {
+        foreach ($attributes as $name => $value) {
+            if (!$enabled) {
+                unset($props["attributes"][$name]);
+            } elseif (!isset($props["attributes"][$name]) || $props["attributes"][$name] === "") {
+                $props["attributes"][$name] = $value;
+            }
+        }
+
+        return $props;
+    }
+
+    /**
+     * Returns the parsed properties
+     *
+     * @return array The properties
+     */
+    public function get_properties(): array
+    {
+        return $this->props;
+    }
 
     /**
      * Renders a component
      *
-     * @param boolean   $return     If we return the given template instead of rendering it
+     * @param boolean   $render     If false, the output is returned instead of echoed
+     *
+     * @return string|void          The output, if render is false
      */
-    public function render($render = true)
+    public function render(bool $render = true)
     {
-        if (!$this->props) {
-            throw new WP_Error(
-                "wrong",
+        if (!file_exists($this->template)) {
+            Build::error(
                 sprintf(
-                    __("No properties are defined for the component %s"., "wpc"),
+                    __("The given template for the molecule or atom called %s does not exist.", WP_COMPONENTS_LANGUAGE),
                     $this->component,
                 ),
             );
+            return $render ? null : "";
         }
-
-        if (!file_exists($this->template)) {
-            throw new WP_Error(
-                "wrong",
-                sprintf(
-                    __(
-                        "The given template for the molecule or atom called %s does not exist.",
-                        "wpc",
-                    ),
-                    $this->class,
-                ),
-            );
-        }
-
-        // Cast our object properties into the type variable, so they are accessible by the template file under the type name
-        ${$this->type} = $this->props;
-        $attributes = $this->props['attributes'];
 
         if (!$render) {
             ob_start();
         }
 
-        require $this->template;
+        $this->include_template();
 
         if (!$render) {
-            return ob_get_clean();
+            return (string) ob_get_clean();
         }
+    }
+
+    /**
+     * Includes the template in an isolated scope. The template receives:
+     * - $atom or $molecule: the parsed properties (with $atom['attributes'] still being an array)
+     * - $attributes: the rendered (escaped) html attributes for the main element
+     */
+    private function include_template(): void
+    {
+        ${$this->type} = $this->props;
+        $attributes = Props::attributes(isset($this->props["attributes"]) && is_array($this->props["attributes"]) ? $this->props["attributes"] : []);
+
+        require $this->template;
     }
 }

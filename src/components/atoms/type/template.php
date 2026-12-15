@@ -8,5 +8,5 @@ if (!$atom["type"] || !$atom["name"]) {
 ?>
 
 <div <?php echo $attributes; ?>>
-    <?php echo $atom["name"]; ?>
+    <?php echo wp_kses_post($atom["name"]); ?>
 </div>

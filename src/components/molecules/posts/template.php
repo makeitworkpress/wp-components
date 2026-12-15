@@ -11,15 +11,23 @@ if (!$molecule['query']) {
     $molecule['query'] = new WP_Query($molecule['query_args']);
 }
 
+// Pagination accepts the properties for the pagination atom, true for the default pagination or false
+if ($molecule['pagination'] === true) {
+    $molecule['pagination'] = ['type' => 'numbers'];
+}
+
 // Set the query for pagination
-if ($molecule['pagination'] && !isset($molecule['pagination']['query'])) {
+if (is_array($molecule['pagination']) && $molecule['pagination'] && !isset($molecule['pagination']['query'])) {
     $molecule['pagination']['query'] = $molecule['query'];
 }
 
 // Output arguments for filter
 if ($molecule['filter']) {
     add_action('wp_footer', function() use ($molecule) {
-        echo '<script type="text/javascript"> var posts' . esc_js($molecule['attributes']['data']['id']) . '=' . json_encode($molecule) . ';</script>';
+        // Only expose the settings that front-end scripts may need, never the query object itself
+        $settings = array_intersect_key($molecule, array_flip(['ajax', 'filter', 'infinite', 'query_args', 'view']));
+        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        echo '<script type="text/javascript">window[' . wp_json_encode('posts' . $molecule['attributes']['data']['id'], $flags) . '] = ' . wp_json_encode($settings, $flags) . ';</script>';
     });
 }
 
@@ -64,7 +72,7 @@ $key = 0;
 
     <?php
         if ($molecule['filter']) {
-            MakeitWorkPress\WP_Components\Build::atom('terms', $molecule['filter']);
+            MakeitWorkPress\WP_Components\Build::atom('terms', is_array($molecule['filter']) ? $molecule['filter'] : []);
         }
     ?>
 
@@ -80,12 +88,14 @@ $key = 0;
                     $molecule['query']->the_post();
                     $molecule['post_properties']['attributes']['class'] .= implode(' ', get_post_class(' molecule-post', $postID));
 
-                    if (isset($molecule['post_properties']['grid']) && is_array($molecule['post_properties']['grid'])) {
+                    if (isset($molecule['post_properties']['grid'][$key]) && is_array($molecule['post_properties']['grid'])) {
                         $molecule['post_properties']['attributes']['class'] .= ' components-' . $molecule['post_properties']['grid'][$key] . '-grid';
                     }
 
                     $key++;
-                    $post_attributes = MakeitWorkPress\WP_Components\Props::attributes($molecule['post_properties']['attributes']);
+                    // Allows our posts to have default attributes and common properties as regular atoms and molecules can have.
+                    $post_properties = MakeitWorkPress\WP_Components\Props::set_default_properties('post', $molecule['post_properties']);
+                    $post_attributes = MakeitWorkPress\WP_Components\Props::attributes($post_properties['attributes']);
                 ?>
 
                 <article <?php echo $post_attributes; ?>>
@@ -106,8 +116,8 @@ $key = 0;
                             <meta itemprop="name" content="<?php echo esc_attr($molecule['post_properties']['organization'] ?: get_bloginfo('name')); ?>" />
                         </span>
                         <meta itemprop="mainEntityOfPage" content="<?php the_permalink(); ?>" />
-                        <meta itemprop="datePublished" content="<?php echo get_the_date('c'); ?>" />
-                        <meta itemprop="dateModified" content="<?php echo get_the_modified_date('c'); ?>" />
+                        <meta itemprop="datePublished" content="<?php echo esc_attr(get_the_date('c')); ?>" />
+                        <meta itemprop="dateModified" content="<?php echo esc_attr(get_the_modified_date('c')); ?>" />
                     <?php } ?>
 
                     <?php
@@ -164,7 +174,7 @@ $key = 0;
                         'fifth' => 5,
                         default => 1,
                     };
-                    $remainder = $columns - ($molecule['query']->post_count % $columns);
+                    $remainder = ($columns - ($molecule['query']->post_count % $columns)) % $columns;
                     for ($i = 1; $i <= $remainder; $i++) {
                         echo '<span class="components-' . esc_attr($molecule['post_properties']['grid']) . '-grid"></span>';
                     }
@@ -180,7 +190,7 @@ $key = 0;
     </div>
 
     <?php
-        if ($molecule['pagination']) {
+        if (is_array($molecule['pagination']) && $molecule['pagination']) {
             MakeitWorkPress\WP_Components\Build::atom('pagination', $molecule['pagination']);
         }
 

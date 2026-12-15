@@ -1,4 +1,4 @@
-import Component from "../types/component";
+import Component from "@scripts/types/component";
 
 /**
  * Creates a Google Map
@@ -10,7 +10,7 @@ const CustomMap: Component = {
         if( ! this.elements || this.elements.length < 1) {
             return;
         }
-        
+
         for(const mapElement of this.elements) {
             this.setupMap(mapElement);
         }
@@ -32,7 +32,13 @@ const CustomMap: Component = {
             return;
         }
 
-        const attributes = window[canvas.dataset.id];
+        const id = canvas.dataset.id;
+        const attributes = id ? window[id] : undefined;
+
+        if( ! id || typeof attributes === 'undefined' ) {
+            return;
+        }
+
         const center = new google.maps.LatLng(parseFloat(attributes.center.lat), parseFloat(attributes.center.lng))
         const mapInstance = new google.maps.Map(canvas, {
             center,
@@ -42,7 +48,7 @@ const CustomMap: Component = {
         });
 
         // The map instance is accessible through the global scope
-        window[canvas.dataset.id].map = mapInstance;
+        window[id].map = mapInstance;
 
         if( attributes.markers ) {
             this.setupMapMarkers(mapInstance, attributes.markers, attributes.fit, center);
@@ -52,7 +58,7 @@ const CustomMap: Component = {
 
     /**
      * Setup markers in a map
-     * 
+     *
      * @param map The map instance
      * @param markers The unformatted marker input
      * @param fit Whether the markers should fit inside the map canvas
@@ -65,7 +71,7 @@ const CustomMap: Component = {
         markers.forEach( (marker: any, index: number) => {
             let geocoder = null;
             let markerLatLng = null;
-            
+
             markerInstances[index] = new google.maps.Marker({
                 draggable: false,
                 icon: typeof marker.icon !== 'undefined' ? marker.icon : '',
@@ -79,7 +85,7 @@ const CustomMap: Component = {
                     if(status === 'OK') {
                         markerLatLng = results[0].geometry.location;
                     } else if( status !== 'OK' && window.wpc.debug) {
-                        console.log('Geocoding of a map marker was not successfull: ' + status);
+                        console.warn('Geocoding of a map marker was not successfull: ' + status);
                     }
                 });
             } else if(marker.lat && marker.lng) {
@@ -89,10 +95,10 @@ const CustomMap: Component = {
             if( markerLatLng !== null ) {
                 markerInstances[index].setPosition( markerLatLng );
                 bounds.extend(markerLatLng);
-            } 
+            }
 
-        });  
-        
+        });
+
         if( markerInstances.length < 1 || ! fit ) {
             return;
         }

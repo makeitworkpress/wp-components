@@ -1,7 +1,12 @@
 <?php
 /**
- * Comments component template
+ * Comments component template. The actual output is rendered in compatible/comments.php,
+ * which is loaded through comments_template so that WordPress sets up the comment query.
+ *
+ * @var array $atom The properties
  */
+defined("ABSPATH") or die("Go eat veggies!");
+
 if (post_password_required()) {
     return;
 }
@@ -9,24 +14,18 @@ if (post_password_required()) {
 $atom["closed"] = !comments_open();
 $atom["has_comments"] = get_comments_number();
 
-// Determine file path for comments template
-$file_path = str_replace('\\', '/', dirname(__FILE__));
-$theme_path = str_replace('\\', '/', TEMPLATEPATH);
-$child_path = str_replace('\\', '/', STYLESHEETPATH);
+// Store our atom in a global variable so that we can access it in the comments template
+$GLOBALS["atom"] = $atom;
 
 if ($atom["template"]) {
-    $file = $atom["template"];
-} elseif (strpos($file_path, $theme_path) === 0) {
-    $file = str_replace($theme_path, '', $file_path) . '/compatible/comments.php';
-} elseif (strpos($file_path, $child_path) === 0) {
-    $file = str_replace($child_path, '', $file_path) . '/compatible/comments.php';
+    comments_template($atom["template"], $atom["seperate"]);
 } else {
-    $file = '';
-}
+    // Load our own comments template, wherever this library is located (theme, child theme or plugin)
+    $wpc_comments_template = function () {
+        return __DIR__ . "/compatible/comments.php";
+    };
 
-// Store atom in global for template access
-$GLOBALS['atom'] = $atom;
-
-if ($file) {
-    comments_template($file, $atom["seperate"]);
+    add_filter("comments_template", $wpc_comments_template, 99);
+    comments_template("/comments.php", $atom["seperate"]);
+    remove_filter("comments_template", $wpc_comments_template, 99);
 }

@@ -20,23 +20,20 @@ class Date extends Component
     ];
 
     public static $atts = [
-        "date" => ["type" => "string", "default" => ""],
+        "date" => ["type" => "string", "default" => ""], // Defaults to the date of the current post
         "icon" => ["type" => "string", "default" => ""],
-        "schema" => ["type" => "boolean", "default" => true],
+        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
     ];
+
+    protected static function runtime_defaults(): array
+    {
+        return ["date" => get_the_date()];
+    }
 
     protected function prepare_attributes(array $atom): array
     {
-        if (empty($atom["date"])) {
-            $atom["date"] = get_the_date();
-        }
+        $atom = $this->default_attributes($atom, ["datetime" => get_the_date("c")]);
 
-        $atom["attributes"]["datetime"] = get_the_date("c");
-
-        if ($atom["schema"]) {
-            $atom["attributes"]["itemprop"] = "datePublished";
-        }
-
-        return $atom;
+        return $this->default_attributes($atom, ["itemprop" => "datePublished"], (bool) $atom["schema"]);
     }
 }

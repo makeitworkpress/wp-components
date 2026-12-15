@@ -6,11 +6,11 @@ defined( 'ABSPATH' ) or die( 'Go eat veggies!' );
 
 /**
  * Short function for rendering an atom
- * 
+ *
  * @param string    $type       The molecule to render
  * @param array     $properties The properties for this molecule
  * @param boolean   $render     Whether to render or return this atom
- * 
+ *
  * @return void/string          The rendered atom
  */
 function wpc_atom( string $type = '', array $properties = [], bool $render = true ) {
@@ -27,13 +27,13 @@ function wpc_atom( string $type = '', array $properties = [], bool $render = tru
 
 }
 
-/** 
+/**
  * Short function for rendering a molecule
- * 
+ *
  * @param string    $type       The molecule to render
  * @param array     $properties The properties for this molecule
  * @param boolean   $render     Whether to render or return this molecule
- * 
+ *
  * @return void/string          The rendered molecule
  */
 function wpc_molecule( string $type = '', array $properties = [], bool $render = true  ) {
@@ -52,21 +52,21 @@ function wpc_molecule( string $type = '', array $properties = [], bool $render =
 
 /**
  * Generates the attributes for a component
- * 
+ *
  * @param array $attributes The array with attributes
- * 
- * @return array            The generated attributes
+ *
+ * @return string           The generated attributes
  */
-function wpc_attributes( array $attributes = [] ): array {
+function wpc_attributes( array $attributes = [] ): string {
     return MakeitWorkPress\WP_Components\Build::attributes( $attributes );
 }
 
 /**
  * Parses arguments in a multidimensional way
- * 
+ *
  * @param array $defaults   The array with default attributes
  * @param array $parameters The array with added parameters
- * 
+ *
  * @return array            The parsed parameters
  */
 function wpc_multi_parse( array $defaults = [], array $parameters = [] ): array {

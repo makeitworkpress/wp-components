@@ -24,7 +24,12 @@ const Rate: Component = {
     let isRating = false;
     const ratingAnchor = element.querySelector(
       ".atom-rate-can .atom-rate-anchor"
-    ) as HTMLAnchorElement;
+    ) as HTMLAnchorElement | null;
+
+    // Only rateable elements (.atom-rate-can) have a clickable anchor
+    if (!ratingAnchor) {
+      return;
+    }
 
     ratingAnchor.addEventListener("click", async (event) => {
       event.preventDefault();
@@ -33,7 +38,7 @@ const Rate: Component = {
         return;
       }
 
-      const { id = "", max = 5, min = 1 } = element.dataset;
+      const { id = "", max = 5, min = 1, verify = "" } = element.dataset;
       const starElements = ratingAnchor.querySelectorAll(".atom-rate-star");
       let rating: number = 0;
 
@@ -60,6 +65,7 @@ const Rate: Component = {
         max: +max,
         min: +min,
         rating: rating,
+        verify: verify,
       });
 
       // Modify our stars according to the rating

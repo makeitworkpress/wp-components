@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Tabs extends Component
 {
+    protected static $merge_deep = false;
+
     public static $block = [
         "name" => "wpc/tabs",
         "title" => "Tabs",
@@ -20,13 +22,21 @@ class Tabs extends Component
     ];
 
     public static $atts = [
-        "hover_item" => ["type" => "string", "default" => ""],
-        "position" => [
-            "type" => "string",
-            "default" => "top",
-            "enum" => ["top", "bottom", "left", "right"],
-        ],
-        "tabs" => ["type" => "array", "default" => []],
+        "hover_item" => ["type" => "string", "default" => ""], // A hover.css class applied to each item. Requires hover to be set true in Boot().
+        "position" => ["type" => "string", "default" => "top", "enum" => ["top", "bottom", "left", "right"]],
+        "tabs" => [
+            "type" => ["object", "array"],
+            "default" => [],
+            "items" => [
+                "type" => "object",
+                "properties" => [
+                    "content" => ["type" => "string", "rich" => true],
+                    "icon" => ["type" => "string"],
+                    "link" => ["type" => "string", "url" => true],
+                    "title" => ["type" => "string", "rich" => true],
+                ],
+            ],
+        ], // Tabs keyed by an id, each with content, icon, link or title
     ];
 
     protected function prepare_attributes(array $atom): array

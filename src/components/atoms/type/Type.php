@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Type extends Component
 {
+    protected static $merge_deep = false;
+
     public static $block = [
         "name" => "wpc/type",
         "title" => "Type",
@@ -20,21 +22,20 @@ class Type extends Component
     ];
 
     public static $atts = [
-        "name" => ["type" => "string", "default" => ""],
-        "type" => ["type" => "string", "default" => ""],
+        "name" => ["type" => "string", "default" => ""], // The displayed name. Defaults to the singular name of the post type
+        "type" => ["type" => "string", "default" => ""], // The post type. Defaults to the type of the current post
     ];
+
+    protected static function runtime_defaults(): array
+    {
+        return ["type" => get_post_type()];
+    }
 
     protected function prepare_attributes(array $atom): array
     {
-        if (empty($atom["type"])) {
-            $atom["type"] = get_post_type();
-        }
-
-        if (empty($atom["name"]) && $atom["type"]) {
-            $postObject = get_post_type_object($atom["type"]);
-            if ($postObject) {
-                $atom["name"] = $postObject->labels->singular_name;
-            }
+        if (!$atom["name"] && $atom["type"]) {
+            $object = get_post_type_object($atom["type"]);
+            $atom["name"] = $object ? $object->labels->singular_name : "";
         }
 
         return $atom;

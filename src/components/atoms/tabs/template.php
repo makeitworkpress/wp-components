@@ -16,13 +16,13 @@ if (!$atom["tabs"]) {
             $count++;
         ?>
             <li>
-                <a class="atom-tab<?php echo $active; ?><?php if ($atom["hover_item"]) { ?> hvr-<?php echo $atom["hover_item"]; ?><?php } ?>" href="<?php echo isset($tab["link"]) ? $tab["link"] : "#"; ?>" data-target="<?php echo $key; ?>">
+                <a class="atom-tab<?php echo $active; ?><?php if ($atom["hover_item"]) { ?> hvr-<?php echo esc_attr($atom["hover_item"]); ?><?php } ?>" href="<?php echo isset($tab["link"]) ? esc_url($tab["link"]) : "#"; ?>" data-target="<?php echo esc_attr($key); ?>">
                     <?php if (isset($tab["icon"])) { ?>
-                        <i class="<?php echo $tab["icon"]; ?> hvr-icon"></i>
+                        <i class="<?php echo esc_attr($tab["icon"]); ?> hvr-icon"></i>
                     <?php } ?>
 
                     <?php if (isset($tab["title"])) {
-                        echo $tab["title"];
+                        echo wp_kses_post($tab["title"]);
                     } ?>
                 </a>
             </li>
@@ -36,7 +36,7 @@ if (!$atom["tabs"]) {
             $active = $count === 0 ? " active" : "";
             $count++;
         ?>
-            <section class="atom-tab<?php echo $active; ?>" data-id="<?php echo $key; ?>">
+            <section class="atom-tab<?php echo $active; ?>" data-id="<?php echo esc_attr($key); ?>">
                 <?php if (isset($tab["content"])) {
                     echo $tab["content"];
                 } ?>

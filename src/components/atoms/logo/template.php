@@ -1,15 +1,18 @@
 <?php
 /**
  * Logo component template
+ *
+ * @var array  $atom       The properties
+ * @var string $attributes The rendered attributes
  */
+defined("ABSPATH") or die("Go eat veggies!");
+
 if ($atom["mode"] === "logo" && !is_numeric($atom["default"]) && !isset($atom["default"]["src"])) {
     return;
-}
-?>
-
+} ?>
 <a <?php echo $attributes; ?>>
     <?php if ($atom["mode"] === "title") { ?>
-        <span class="atom-logo-title"><?php echo $atom["title"]; ?></span>
+        <span class="atom-logo-title"><?php echo wp_kses_post($atom["title"]); ?></span>
     <?php } else {
         foreach (["mobile", "mobile_transparent", "tablet", "tablet_transparent", "default", "default_transparent"] as $image) {
             $itemprop = "";
@@ -24,15 +27,15 @@ if ($atom["mode"] === "logo" && !is_numeric($atom["default"]) && !isset($atom["d
                     unset($args["itemprop"]);
                 }
                 echo wp_get_attachment_image($atom[$image], $atom["size"], false, $args);
-            } elseif (isset($atom[$image]["src"]) && $atom[$image]["src"] && isset($atom[$image]["width"]) && $atom[$image]["width"] && isset($atom[$image]["height"]) && $atom[$image]["height"]) {
-                $itemprop_attr = $atom["schema"] ? 'itemprop="' . $itemprop . '"' : "";
-                echo '<img class="atom-logo-' . $image . '" src="' . $atom[$image]["src"] . '" height="' . $atom[$image]["height"] . '" width="' . $atom[$image]["width"] . '" alt="' . $atom["alt"] . '"' . $itemprop_attr . '/>';
+            } elseif (!empty($atom[$image]["src"]) && !empty($atom[$image]["width"]) && !empty($atom[$image]["height"])) {
+                $itemprop_attr = $atom["schema"] ? ' itemprop="' . $itemprop . '"' : "";
+                echo '<img class="atom-logo-' . esc_attr($image) . '" src="' . esc_url($atom[$image]["src"]) . '" height="' . esc_attr($atom[$image]["height"]) . '" width="' . esc_attr($atom[$image]["width"]) . '" alt="' . esc_attr($atom["alt"]) . '"' . $itemprop_attr . "/>";
             }
         }
     } ?>
 
     <?php if ($atom["schema"]) { ?>
-        <meta itemprop="name" content="<?php echo $atom["title"]; ?>" />
-        <meta itemprop="url" content="<?php echo $atom["url"]; ?>" />
+        <meta itemprop="name" content="<?php echo esc_attr(wp_strip_all_tags($atom["title"])); ?>" />
+        <meta itemprop="url" content="<?php echo esc_url($atom["url"]); ?>" />
     <?php } ?>
 </a>

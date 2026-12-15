@@ -20,12 +20,14 @@ class Modal extends Component
     ];
 
     public static $atts = [
-        "content" => ["type" => "string", "default" => ""],
+        "content" => ["type" => "string", "default" => "", "rich" => true],
     ];
 
     protected function prepare_attributes(array $atom): array
     {
-        $atom["attributes"]["data"]["id"] = uniqid();
+        if (empty($atom["attributes"]["data"]["id"])) {
+            $atom["attributes"]["data"]["id"] = uniqid();
+        }
 
         return $atom;
     }

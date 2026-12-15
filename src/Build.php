@@ -2,86 +2,156 @@
 /**
  * Load our components using a static wrapper
  * Adds some functionalities for modifying component properties and parsing arguments
+ *
+ * The public static methods of this class are the public API and should remain backwards compatible.
  */
 namespace MakeitWorkPress\WP_Components;
-use WP_Error as WP_Error;
+
+use MakeitWorkPress\WP_Components\Components\Component;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
 class Build
 {
     /**
-     * Resolves the component class name from a block folder name.
+     * Component names that can not be used as a PHP class name. The class name for these gets the type as suffix (e.g. ListAtom).
+     */
+    private const RESERVED_NAMES = [
+        "abstract", "and", "array", "as", "bool", "break", "callable", "case", "catch", "class", "clone", "const", "continue",
+        "declare", "default", "do", "echo", "else", "empty", "enum", "eval", "exit", "extends", "false", "final", "finally",
+        "float", "fn", "for", "foreach", "function", "global", "goto", "if", "implements", "include", "instanceof", "insteadof",
+        "int", "interface", "isset", "iterable", "list", "match", "mixed", "namespace", "never", "new", "null", "object", "or",
+        "parent", "print", "private", "protected", "public", "readonly", "require", "return", "self", "static", "string",
+        "switch", "throw", "trait", "true", "try", "unset", "use", "var", "void", "while", "xor", "yield",
+    ];
+
+    /**
+     * Deprecated molecules, which are rendered as a section with a custom action and tag
+     */
+    private const DEPRECATED_MOLECULES = [
+        "post-footer" => ["custom_action" => "post_footer", "tag" => "footer"],
+        "post-header" => ["custom_action" => "post_header", "tag" => "header"],
+    ];
+
+    /**
+     * Counts the nesting of untrusted (block) render contexts. If larger than zero, properties are sanitized.
      *
-     * @param string $component The folder name (e.g. "button", "content-block")
+     * @var int
+     */
+    private static $sanitize_depth = 0;
+
+    /**
+     * Resolves the component class name from a component folder name.
+     *
+     * @param string $component The folder name (e.g. "button", "archive-title")
      * @param string $type The type of component (e.g. "atom", "molecule")
      * @return string The fully qualified class name
      */
-    public static function resolve_class(
-        string $component,
-        string $type,
-    ): string {
+    public static function resolve_class(string $component, string $type): string
+    {
         $class_name = str_replace("-", "", ucwords($component, "-"));
-        return "MakeitWorkPress\\WP_Components\\Components\\" .
-            ucfirst($type) .
-            "s\\" .
-            $class_name;
+
+        if (in_array(strtolower($class_name), self::RESERVED_NAMES, true)) {
+            $class_name .= ucfirst($type);
+        }
+
+        return "MakeitWorkPress\\WP_Components\\Components\\" . ucfirst($type) . "s\\" . $class_name;
     }
 
     /**
-     * Renders generic template for an atom or molecule.
+     * Loads the class for a component. Component classes live in src/components/{type}s/{component}/{ClassName}.php,
+     * which can not be resolved by PSR-4 autoloaders, so they are loaded here.
+     *
+     * @param string $component The folder name (e.g. "button", "archive-title")
+     * @param string $type The type of component (e.g. "atom", "molecule")
+     * @return string The fully qualified class name, or an empty string if the component does not exist
+     */
+    public static function load_component(string $component, string $type): string
+    {
+        if (!in_array($type, ["atom", "molecule"], true) || !preg_match("/^[a-z0-9]+(-[a-z0-9]+)*$/", $component)) {
+            return "";
+        }
+
+        $class = self::resolve_class($component, $type);
+
+        if (class_exists($class, false)) {
+            return $class;
+        }
+
+        if (!class_exists(Component::class, false)) {
+            require_once WP_COMPONENTS_PATH . "components/Component.php";
+        }
+
+        $file = WP_COMPONENTS_PATH . "components/" . $type . "s/" . $component . "/" . substr(strrchr($class, "\\"), 1) . ".php";
+
+        if (file_exists($file)) {
+            require_once $file;
+        }
+
+        return class_exists($class, false) && is_subclass_of($class, Component::class) ? $class : "";
+    }
+
+    /**
+     * Renders an atom or molecule.
      *
      * @param string    $type       The type, either a molecule or atom
-     * @param string    $component   The component to load, either a template in the molecule or atom's folder
+     * @param string    $component  The component to load, the name of the molecule or atom's folder
      * @param array     $properties The custom properties for the template
-     * @param array     $render     If the element is rendered. If set to false, the contents of the elements are returned
+     * @param bool      $render     If the element is rendered. If set to false, the contents of the elements are returned
      *
-     * @return string|void          The rendered string for the given atom or molecule, but only if render is true
+     * @return string|void          The rendered string for the given atom or molecule, but only if render is false
      */
-    private static function render(
-        string $type,
-        string $component,
-        array $properties = [],
-        bool $render = true,
-    ) {
-        // The molecules post-footer and post-header are deprecated. The following code ensures backwards compatibility.
-        if ($component === "post-footer" || $component === "post-header") {
-            switch ($component) {
-                case "post-footer":
-                    $custom_action = "post_footer";
-                    $tag = "footer";
-                    break;
-                case "post-header":
-                    $custom_action = "post_header";
-                    $tag = "header";
-                    break;
-            }
+    private static function render(string $type, string $component, array $properties = [], bool $render = true)
+    {
+        if (!in_array($type, ["atom", "molecule"], true)) {
+            return self::error(__("The type for rendering should be a molecule or atom.", WP_COMPONENTS_LANGUAGE), $render);
+        }
 
-            $properties["custom_action"] = $custom_action;
-            $properties["tag"] = $tag;
+        // If we have atom properties, they should have proper properties
+        if (isset($properties["atoms"]) && is_array($properties["atoms"])) {
+            foreach ($properties["atoms"] as $atom) {
+                if (!isset($atom["atom"])) {
+                    return self::error(
+                        sprintf(__("The custom atoms within %s are not properly formatted and miss the atom key.", WP_COMPONENTS_LANGUAGE), $component),
+                        $render,
+                    );
+                }
+            }
+        }
+
+        // The molecules post-footer and post-header are deprecated. The following code ensures backwards compatibility.
+        if ($type === "molecule" && isset(self::DEPRECATED_MOLECULES[$component])) {
+            $properties = array_merge($properties, self::DEPRECATED_MOLECULES[$component]);
             $component = "section";
         }
 
-        $component_class = Build::resolve_class($component, $type);
-        $component_instance = new ${$component_class}($type, $properties);
-        $component_instance->render($render);
+        $class = self::load_component($component, $type);
+
+        if (!$class) {
+            return self::error(
+                sprintf(__("The given template for the molecule or atom called %s does not exist.", WP_COMPONENTS_LANGUAGE), $component),
+                $render,
+            );
+        }
+
+        $instance = new $class($type, $properties);
+
+        return $instance->render($render);
     }
 
     /**
      * Displays any atom
      *
      * @param string    $atom           The atom to load
-     * @param array     $properties     The custom properties for a molecule
+     * @param array     $properties     The custom properties for the atom
+     * @param bool      $render         Whether to echo (true) or return (false) the atom
      *
-     * @return string:|void             The rendered atom
+     * @return string|void              The rendered atom, if render is false
      */
-    public static function atom(
-        string $atom,
-        array $properties = [],
-        bool $render = true,
-    ) {
+    public static function atom(string $atom, array $properties = [], bool $render = true)
+    {
         if ($render == false) {
-            return self::render("atom", $atom, $properties, $render);
+            return (string) self::render("atom", $atom, $properties, false);
         }
 
         self::render("atom", $atom, $properties);
@@ -90,20 +160,143 @@ class Build
     /**
      * Displays any molecule
      *
-     * @param string    $molecule       The atom to load
-     * @param array     $properties     The custom properties for a molecule
+     * @param string    $molecule       The molecule to load
+     * @param array     $properties     The custom properties for the molecule
+     * @param bool      $render         Whether to echo (true) or return (false) the molecule
      *
-     * @return string:|void             The rendered molecule
+     * @return string|void              The rendered molecule, if render is false
      */
-    public static function molecule(
-        string $molecule,
-        array $properties = [],
-        bool $render = true,
-    ) {
+    public static function molecule(string $molecule, array $properties = [], bool $render = true)
+    {
         if ($render == false) {
-            return self::render("molecule", $molecule, $properties, $render);
+            return (string) self::render("molecule", $molecule, $properties, false);
         }
 
         self::render("molecule", $molecule, $properties);
+    }
+
+    /**
+     * Renders a component from block attributes. Block attributes are considered untrusted input,
+     * so all properties (including those of nested components) are sanitized against their schema.
+     * Empty values are removed, so that the (runtime) defaults of a component apply.
+     *
+     * @param string $component  The component name
+     * @param string $type       The type, either atom or molecule
+     * @param array  $attributes The block attributes
+     *
+     * @return string The rendered component
+     */
+    public static function render_block(string $component, string $type, array $attributes = []): string
+    {
+        $properties = array_filter($attributes, function ($value) {
+            return $value !== "" && $value !== null && $value !== [];
+        });
+
+        self::$sanitize_depth++;
+
+        try {
+            return $type === "molecule"
+                ? self::molecule($component, $properties, false)
+                : self::atom($component, $properties, false);
+        } finally {
+            self::$sanitize_depth--;
+        }
+    }
+
+    /**
+     * Whether components are currently rendered in an untrusted (block) context, and properties should be sanitized
+     *
+     * @return bool
+     */
+    public static function is_sanitizing(): bool
+    {
+        return self::$sanitize_depth > 0;
+    }
+
+    /**
+     * Handles a rendering error. Messages are only displayed if WP_DEBUG is enabled.
+     *
+     * @param string $message The error message
+     * @param bool   $render  Whether the component was supposed to be echoed
+     *
+     * @return string|void An empty string, if the output was supposed to be returned
+     */
+    public static function error(string $message, bool $render = true)
+    {
+        do_action("components_error", $message);
+
+        $output = defined("WP_DEBUG") && WP_DEBUG ? esc_html($message) : "";
+
+        if (!$render) {
+            return $output;
+        }
+
+        echo $output;
+    }
+
+    /**
+     * Turns our attributes into a usable string for use in our atoms
+     *
+     * @param   array   $attributes The array with attributes
+     *
+     * @return  string  $output     The attributes as a string
+     */
+    public static function attributes(array $attributes = []): string
+    {
+        return Props::attributes($attributes);
+    }
+
+    /**
+     * Define the default attributes per template. This allows us to dynamically add attributes
+     *
+     * @param   string  $template   The molecule or atom name
+     * @param   array   $properties The custom properties defined by the developer
+     * @param   string  $type       Whether we load an atom or an molecule
+     *
+     * @return  array   $properties The custom properties merged with the defaults
+     */
+    public static function set_default_properties(string $template, array $properties, string $type = "atom"): array
+    {
+        return Props::set_default_properties($template, $properties, $type);
+    }
+
+    /**
+     * This function exists for backwards compatibility for multiParseArgs, may they be used externally
+     *
+     * @param array $args       The arguments to parse
+     * @param array $default    The default arguments
+     *
+     * @return array $array     The merged array
+     */
+    public static function multiParseArgs(array $args, array $default): array
+    {
+        return Props::multi_parse_args($args, $default);
+    }
+
+    /**
+     * Allows us to parse arguments in a multidimensional array
+     *
+     * @param array $args       The arguments to parse
+     * @param array $default    The default arguments
+     *
+     * @return array $array     The merged array
+     */
+    public static function multi_parse_args(array $args, array $default): array
+    {
+        return Props::multi_parse_args($args, $default);
+    }
+
+    /**
+     * Retrieves older variable set-up, using camelcase to the new variations
+     * This function exists for backwards compatibility
+     *
+     * @param array $properties     The properties for a component, either a molecule or component
+     * @param array $converts       The properties that need to be converted, in the format of old => new. If empty, all camelCase keys are converted.
+     *
+     * @return array $properties    The modified component properties
+     */
+    public static function convert_camels($properties, $converts = [])
+    {
+        return Props::convert_camels($properties, $converts);
     }
 }

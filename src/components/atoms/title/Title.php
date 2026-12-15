@@ -20,35 +20,21 @@ class Title extends Component
     ];
 
     public static $atts = [
-        "link" => ["type" => "string", "default" => ""],
-        "schema" => ["type" => "boolean", "default" => true],
-        "tag" => [
-            "type" => "string",
-            "default" => "h1",
-            "enum" => ["h1", "h2", "h3", "h4", "h5", "h6"],
-        ],
-        "title" => ["type" => "string", "default" => ""],
+        "link" => ["type" => "string", "default" => "", "url" => true], // Custom link or 'post' to link to the post directly
+        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "tag" => ["type" => "string", "default" => "h1", "enum" => ["h1", "h2", "h3", "h4", "h5", "h6"]],
+        "title" => ["type" => "string", "default" => "", "rich" => true], // Defaults to the title of the current post
     ];
+
+    protected static function runtime_defaults(): array
+    {
+        return ["title" => get_the_title()];
+    }
 
     protected function prepare_attributes(array $atom): array
     {
-        // Schema markup
-        if ($atom["schema"]) {
-            $atom["attributes"]["itemprop"] = "name";
-        }
+        $atom["link"] = $atom["link"] == "post" ? esc_url(get_permalink()) : esc_url($atom["link"]);
 
-        // Get title from post if not set
-        if (empty($atom["title"])) {
-            $atom["title"] = get_the_title();
-        }
-
-        // Handle link
-        if ($atom["link"] === "post") {
-            $atom["link"] = esc_url(get_permalink());
-        } elseif ($atom["link"]) {
-            $atom["link"] = esc_url($atom["link"]);
-        }
-
-        return $atom;
+        return $this->default_attributes($atom, ["itemprop" => "name"], (bool) $atom["schema"]);
     }
 }

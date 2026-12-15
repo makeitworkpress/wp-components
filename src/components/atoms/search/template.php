@@ -13,8 +13,8 @@
     <?php if ($atom["ajax"]) { ?>
         <div class="atom-search-results">
             <?php if ($atom["all"]) { ?>
-                <a class="atom-search-all" href="<?php echo $atom["link"]; ?>" title="<?php echo esc_attr($atom["all"]); ?>">
-                    <?php echo $atom["all"]; ?>
+                <a class="atom-search-all" href="<?php echo esc_url($atom["link"]); ?>" title="<?php echo esc_attr($atom["all"]); ?>">
+                    <?php echo wp_kses_post($atom["all"]); ?>
                 </a>
             <?php } ?>
         </div>

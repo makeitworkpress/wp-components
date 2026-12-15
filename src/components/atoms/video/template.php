@@ -8,7 +8,7 @@ if (!$atom["video"]) {
 ?>
 
 <div <?php echo $attributes; ?>>
-    <div class="<?php echo $atom["placer"]; ?>" <?php if ($atom["schema"]) { ?>itemscope="itemscope" itemtype="http://schema.org/VideoObject"<?php } ?>>
+    <div class="<?php echo esc_attr($atom["placer"]); ?>" <?php if ($atom["schema"]) { ?>itemscope="itemscope" itemtype="http://schema.org/VideoObject"<?php } ?>>
         <?php echo $atom["video"]; ?>
 
         <?php if ($atom["schema"]) { ?>

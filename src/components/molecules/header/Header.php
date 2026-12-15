@@ -27,14 +27,14 @@ class Header extends Component
                 "type" => "object",
                 "properties" => [
                     "atom" => ["type" => "string"],
-                    "properties" => ["type" => "object"],
+                    "properties" => ["type" => "object", "delegate" => true],
                 ],
             ],
-        ],
-        "container" => ["type" => "boolean", "default" => true],
-        "fixed" => ["type" => "boolean", "default" => true],
-        "headroom" => ["type" => "boolean", "default" => false],
-        "shrink" => ["type" => "boolean", "default" => false],
+        ], // The atoms in the main part of the header
+        "container" => ["type" => "boolean", "default" => true], // Wrap this component in a container
+        "fixed" => ["type" => "boolean", "default" => true], // If we have a fixed header
+        "headroom" => ["type" => "boolean", "default" => false], // If we apply a headroom effect to the header
+        "shrink" => ["type" => "boolean", "default" => false], // Shrink the header when scrolling
         "socket_atoms" => [
             "type" => "array",
             "default" => [],
@@ -42,11 +42,11 @@ class Header extends Component
                 "type" => "object",
                 "properties" => [
                     "atom" => ["type" => "string"],
-                    "properties" => ["type" => "object"],
+                    "properties" => ["type" => "object", "delegate" => true],
                 ],
             ],
-        ],
-        "transparent" => ["type" => "boolean", "default" => false],
+        ], // An extra bottom part in the header
+        "transparent" => ["type" => "boolean", "default" => false], // If the header is transparent
         "top_atoms" => [
             "type" => "array",
             "default" => [],
@@ -54,38 +54,26 @@ class Header extends Component
                 "type" => "object",
                 "properties" => [
                     "atom" => ["type" => "string"],
-                    "properties" => ["type" => "object"],
+                    "properties" => ["type" => "object", "delegate" => true],
                 ],
             ],
-        ],
-        "video" => ["type" => "string", "default" => ""],
+        ], // An extra top part in the header
+        "video" => ["type" => "string", "default" => "", "url" => true], // The url for a video background
     ];
 
     protected function prepare_attributes(array $molecule): array
     {
         $molecule["attributes"]["class"] .= " molecule-header-top";
 
-        if (!isset($molecule["attributes"]["itemscope"])) {
-            $molecule["attributes"]["itemscope"] = "itemscope";
-        }
-        if (!isset($molecule["attributes"]["itemtype"])) {
-            $molecule["attributes"]["itemtype"] = "http://schema.org/WPHeader";
-        }
+        $molecule = $this->default_attributes($molecule, [
+            "itemscope" => "itemscope",
+            "itemtype" => "http://schema.org/WPHeader",
+        ]);
 
-        if ($molecule["fixed"]) {
-            $molecule["attributes"]["class"] .= " molecule-header-fixed";
-        }
-
-        if ($molecule["headroom"]) {
-            $molecule["attributes"]["class"] .= " molecule-header-headroom";
-        }
-
-        if ($molecule["shrink"]) {
-            $molecule["attributes"]["class"] .= " molecule-header-shrink";
-        }
-
-        if ($molecule["transparent"]) {
-            $molecule["attributes"]["class"] .= " molecule-header-transparent";
+        foreach (["fixed", "headroom", "shrink", "transparent"] as $option) {
+            if ($molecule[$option]) {
+                $molecule["attributes"]["class"] .= " molecule-header-" . $option;
+            }
         }
 
         return $molecule;

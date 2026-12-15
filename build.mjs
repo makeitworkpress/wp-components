@@ -9,12 +9,42 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const isWatch = process.argv.includes("--watch");
 
-// Discover all edit.tsx files in components
-const editFiles = glob.sync("src/components/**/*/edit.tsx");
+/**
+ * Each src/components/{atoms|molecules}/{name}/edit.tsx becomes public/blocks/wpc-{name}-edit.min.js.
+ * The entry is a generated (virtual) module, which registers the block on the client as wpc/{name}.
+ * The block settings (title, attributes, category...) are registered in PHP and merged in by WordPress.
+ */
+const editFiles = glob.sync("src/components/*/*/edit.tsx").sort();
 const blockEntryPoints = editFiles.map((file) => {
   const componentName = path.basename(path.dirname(file));
-  return { in: file, out: `blocks/wpc-${componentName}-edit.min` };
+  return { in: `wpc-block:${componentName}`, out: `blocks/wpc-${componentName}-edit.min` };
 });
+
+const blockEntryPlugin = {
+  name: "wpc-block-entry",
+  setup(build) {
+    build.onResolve({ filter: /^wpc-block:/ }, (args) => ({
+      path: args.path.replace("wpc-block:", ""),
+      namespace: "wpc-block",
+    }));
+
+    build.onLoad({ filter: /.*/, namespace: "wpc-block" }, (args) => {
+      const file = editFiles.find((editFile) => path.basename(path.dirname(editFile)) === args.path);
+      return {
+        contents: [
+          `import Edit from ${JSON.stringify(path.resolve(__dirname, file))};`,
+          `const { registerBlockType, getBlockType } = window.wp.blocks;`,
+          `if (!getBlockType("wpc/${args.path}")) {`,
+          `  registerBlockType("wpc/${args.path}", { edit: Edit, save: () => null });`,
+          `}`,
+        ].join("\n"),
+        loader: "tsx",
+        resolveDir: __dirname,
+        watchFiles: [path.resolve(__dirname, file)],
+      };
+    });
+  },
+};
 
 const ctx = await esbuild.context({
   // Multiple entry points for separate output files
@@ -37,12 +67,18 @@ const ctx = await esbuild.context({
   jsxFragment: "wp.element.Fragment",
   minify: !isWatch,
   sourcemap: isWatch,
+  // Prevent WP core from being bundled into the blocks script. Editor scripts use the window.wp globals.
+  external: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@wordpress/*"],
   plugins: [
+    blockEntryPlugin,
     lessLoader({ javascriptEnabled: true }),
     {
       name: "version-gen",
       setup(build) {
-        build.onEnd(() => {
+        build.onEnd((result) => {
+          if (result.errors.length) {
+            return;
+          }
           const version = Date.now();
           const content = `<?php return ['version' => '${version}'];`;
           fs.writeFileSync("src/assets/version.php", content);
@@ -50,14 +86,6 @@ const ctx = await esbuild.context({
         });
       },
     },
-  ],
-  // Prevent WP core from being bundled into the blocks script
-  external: [
-    "react",
-    "react-dom",
-    "react/jsx-runtime",
-    "react/jsx-dev-runtime",
-    "@wordpress/*",
   ],
 });
 

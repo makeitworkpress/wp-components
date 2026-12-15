@@ -1,7 +1,7 @@
 /**
  * Defines the scripts slider
  */
-import Component from "../types/component";
+import Component from "@scripts/types/component";
 
 const Slider: Component = {
     elements: document.getElementsByClassName('molecule-slider') as HTMLCollectionOf<HTMLElement>,
@@ -11,7 +11,7 @@ const Slider: Component = {
         if( ! this.elements || this.elements.length < 1 ) {
             return;
         }
-        
+
         for( const elements of this.elements ) {
             this.createInstance(elements);
         }
@@ -38,7 +38,7 @@ const Slider: Component = {
 
         if (typeof options === "undefined") {
             return;
-        }        
+        }
 
         this.instances[id] = tns(options);
 

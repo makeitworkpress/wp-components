@@ -1,16 +1,17 @@
 <?php
 /**
  * Menu component template
+ *
+ * @var array  $atom       The properties
+ * @var string $attributes The rendered attributes
  */
-$args = $atom["args"];
-$args["echo"] = false;
+defined("ABSPATH") or die("Go eat veggies!");
 
 $menu = $atom["menu"];
-if (!$menu) {
-    $menu = wp_nav_menu($args);
-}
-?>
 
+if (!$menu) {
+    $menu = wp_nav_menu(array_merge(is_array($atom["args"]) ? $atom["args"] : [], ["echo" => false]));
+} ?>
 <nav <?php echo $attributes; ?>>
     <?php echo $menu; ?>
 

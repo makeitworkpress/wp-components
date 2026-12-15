@@ -20,27 +20,21 @@ class Menu extends Component
     ];
 
     public static $atts = [
-        "args" => ["type" => "object", "default" => []],
-        "collapse" => ["type" => "boolean", "default" => false],
-        "dropdown" => ["type" => "boolean", "default" => true],
-        "hamburger" => [
-            "type" => "string",
-            "default" => "mobile",
-            "enum" => ["mobile", "tablet", "always", ""],
-        ],
-        "indicator" => ["type" => "boolean", "default" => true],
-        "menu" => ["type" => "string", "default" => ""],
-        "view" => [
-            "type" => "string",
-            "default" => "default",
-            "enum" => ["default", "dark", "fixed", "left", "right"],
-        ],
+        "args" => ["type" => "object", "default" => []], // The wp_nav_menu arguments
+        "collapse" => ["type" => "boolean", "default" => false], // Collapses to the mobile menu by default, expandable by clicking
+        "dropdown" => ["type" => "boolean", "default" => true], // Set to false to remove dropdowns
+        "hamburger" => ["type" => ["string", "boolean"], "default" => "mobile"], // Accepts mobile (767px), tablet (1080px), always or false (never)
+        "indicator" => ["type" => "boolean", "default" => true], // Shows an indicator if a menu item has a submenu
+        "menu" => ["type" => "string", "default" => "", "rich" => true], // A rendered menu, overriding the args
+        "view" => ["type" => "string", "default" => "default", "enum" => ["default", "dark", "fixed", "left", "right"]],
     ];
 
     protected function prepare_attributes(array $atom): array
     {
-        $atom["attributes"]["itemtype"] = "http://schema.org/SiteNavigationElement";
-        $atom["attributes"]["itemscope"] = "itemscope";
+        $atom = $this->default_attributes($atom, [
+            "itemtype" => "http://schema.org/SiteNavigationElement",
+            "itemscope" => "itemscope",
+        ]);
 
         if ($atom["collapse"]) {
             $atom["attributes"]["class"] .= " atom-menu-collapse";

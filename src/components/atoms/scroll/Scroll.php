@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Scroll extends Component
 {
+    protected static $merge_deep = false;
+
     public static $block = [
         "name" => "wpc/scroll",
         "title" => "Scroll",
@@ -21,7 +23,7 @@ class Scroll extends Component
 
     public static $atts = [
         "icon" => ["type" => "string", "default" => ""],
-        "top" => ["type" => "boolean", "default" => false],
+        "top" => ["type" => "boolean", "default" => false], // Makes it a scroll to top atom
     ];
 
     protected function prepare_attributes(array $atom): array

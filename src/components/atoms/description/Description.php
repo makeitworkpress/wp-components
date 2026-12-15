@@ -20,21 +20,13 @@ class Description extends Component
     ];
 
     public static $atts = [
-        "description" => ["type" => "string", "default" => ""],
-        "schema" => ["type" => "boolean", "default" => true],
-        "tag" => [
-            "type" => "string",
-            "default" => "p",
-            "enum" => ["p", "span", "div"],
-        ],
+        "description" => ["type" => "string", "default" => "", "rich" => true],
+        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "tag" => ["type" => "string", "default" => "p", "enum" => ["p", "span", "div"]],
     ];
 
     protected function prepare_attributes(array $atom): array
     {
-        if ($atom["schema"]) {
-            $atom["attributes"]["itemprop"] = "description";
-        }
-
-        return $atom;
+        return $this->default_attributes($atom, ["itemprop" => "description"], (bool) $atom["schema"]);
     }
 }

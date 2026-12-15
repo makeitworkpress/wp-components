@@ -1,5 +1,7 @@
 <?php
-namespace MakeItWorkPress\WPComponents\Components\Atoms;
+namespace MakeitWorkPress\WP_Components\Components\Atoms;
+
+use MakeitWorkPress\WP_Components\Components\Component;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -21,38 +23,26 @@ class Button extends Component
         "attributes" => [
             "type" => "object",
             "default" => [
-                "href" => "post",
+                "href" => "post", // Use 'post' to link to the current post
                 "target" => "_self",
             ],
             "properties" => [
-                "href" => ["type" => "string"],
+                "href" => ["type" => "string", "url" => true],
                 "target" => ["type" => "string"],
             ],
         ],
-        "icon_visible" => ["type" => "object", "default" => ""],
-        "icon_after" => ["type" => "string", "default" => ""],
-        "icon_before" => ["type" => "string", "default" => ""],
-        "label" => ["type" => "string", "default" => ""],
-        "size" => [
-            "type" => "string",
-            "default" => "",
-            "enum" => ["none", "small", "medium", "large"],
-        ],
+        "icon_after" => ["type" => "string", "default" => ""], // Icon after the label
+        "icon_before" => ["type" => "string", "default" => ""], // Icon before the label
+        "icon_visible" => ["type" => "string", "default" => "standard", "enum" => ["standard", "hover"]], // When the icon becomes visible
+        "label" => ["type" => "string", "default" => ""], // The button label
+        "size" => ["type" => "string", "default" => "", "enum" => ["", "none", "small", "medium", "large"]], // If none, displays a button without background, border and padding.
     ];
 
-    /**
-     * Prepares the attributes for the button
-     * @param array $atom The full atom properties
-     */
     protected function prepare_attributes(array $atom): array
     {
         // Icon visibility, but only if an icon is defined
-        if (
-            $atom["icon_visible"] &&
-            ($atom["icon_after"] || $atom["icon_before"])
-        ) {
-            $atom["attributes"]["class"] .=
-                " atom-button-" . $atom["icon_visible"];
+        if ($atom["icon_visible"] && ($atom["icon_after"] || $atom["icon_before"])) {
+            $atom["attributes"]["class"] .= " atom-button-" . $atom["icon_visible"];
         }
 
         // Default background
@@ -71,7 +61,7 @@ class Button extends Component
         }
 
         // Custom link to a post
-        if ($atom["attributes"]["href"] == "post") {
+        if (isset($atom["attributes"]["href"]) && $atom["attributes"]["href"] == "post") {
             $atom["attributes"]["href"] = esc_url(get_permalink());
         }
 

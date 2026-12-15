@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Cart extends Component
 {
+    protected static $merge_deep = false;
+
     public static $block = [
         "name" => "wpc/cart",
         "title" => "Cart",
@@ -20,9 +22,9 @@ class Cart extends Component
     ];
 
     public static $atts = [
-        "cart" => ["type" => "boolean", "default" => true],
-        "collapse" => ["type" => "boolean", "default" => true],
-        "icon" => ["type" => "boolean", "default" => true],
+        "cart" => ["type" => "boolean", "default" => true], // Whether to show the cart content or not
+        "collapse" => ["type" => "boolean", "default" => true], // If we collapse, the cart is hidden by default
+        "icon" => ["type" => "boolean", "default" => true], // Shows a cart icon. Needed if we have collapsed our cart
     ];
 
     protected function prepare_attributes(array $atom): array

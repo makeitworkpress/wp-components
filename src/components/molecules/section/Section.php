@@ -27,10 +27,10 @@ class Section extends Component
                 "type" => "object",
                 "properties" => [
                     "atom" => ["type" => "string"],
-                    "properties" => ["type" => "object"],
+                    "properties" => ["type" => "object", "delegate" => true],
                 ],
             ],
-        ],
+        ], // Atoms within the section
         "columns" => [
             "type" => "array",
             "default" => [],
@@ -38,15 +38,15 @@ class Section extends Component
                 "type" => "object",
                 "properties" => [
                     "column" => ["type" => "string"],
-                    "atoms" => ["type" => "array"],
-                    "molecules" => ["type" => "array"],
+                    "atoms" => ["type" => "array", "delegate" => true],
+                    "molecules" => ["type" => "array", "delegate" => true],
                 ],
             ],
-        ],
-        "container" => ["type" => "boolean", "default" => true],
-        "custom_action" => ["type" => "string", "default" => ""],
-        "grid" => ["type" => "boolean", "default" => false],
-        "grid_gap" => ["type" => "string", "default" => "default"],
+        ], // Columns as ['column' => 'half', 'atoms' => [['atom' => 'name']], 'molecules' => []]
+        "container" => ["type" => "boolean", "default" => true], // Wrap this component in a container
+        "custom_action" => ["type" => "string", "default" => ""], // Adds custom actions next to the default section hooks. This value is sanitized.
+        "grid" => ["type" => "boolean", "default" => false], // Whether to display a grid
+        "grid_gap" => ["type" => "string", "default" => "default"], // The grid gap, if a grid is enabled
         "molecules" => [
             "type" => "array",
             "default" => [],
@@ -54,27 +54,23 @@ class Section extends Component
                 "type" => "object",
                 "properties" => [
                     "molecule" => ["type" => "string"],
-                    "properties" => ["type" => "object"],
+                    "properties" => ["type" => "object", "delegate" => true],
                 ],
             ],
-        ],
-        "tag" => [
-            "type" => "string",
-            "default" => "section",
-            "enum" => ["section", "header", "footer", "main", "div"],
-        ],
-        "scroll" => ["type" => "boolean", "default" => false],
-        "video" => ["type" => "string", "default" => ""],
+        ], // Molecules within the section
+        "tag" => ["type" => "string", "default" => "section", "enum" => ["section", "header", "footer", "main", "div"]],
+        "scroll" => ["type" => ["boolean", "object"], "default" => false], // Renders a scroll down button. Also accepts the properties for the scroll atom
+        "video" => ["type" => "string", "default" => "", "url" => true], // The url for a video background
     ];
 
     protected function prepare_attributes(array $molecule): array
     {
-        // Validate tag
-        if (!in_array($molecule["tag"], ["div", "footer", "header", "main", "section"])) {
+        // Prevents the use of unsupported tags
+        if (!in_array($molecule["tag"], ["div", "footer", "header", "main", "section"], true)) {
             $molecule["tag"] = "div";
         }
 
-        // Grid wrapper classes when no container
+        // Adds wrapper classes if we don't have a container
         if (!$molecule["container"] && $molecule["grid"]) {
             $molecule["attributes"]["class"] .= " components-grid-wrapper components-grid-" . $molecule["grid_gap"];
         }

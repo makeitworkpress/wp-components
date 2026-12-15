@@ -27,28 +27,21 @@ class Footer extends Component
                 "type" => "object",
                 "properties" => [
                     "atom" => ["type" => "string"],
-                    "properties" => ["type" => "object"],
+                    "properties" => ["type" => "object", "delegate" => true],
                 ],
             ],
-        ],
-        "container" => ["type" => "boolean", "default" => true],
+        ], // Atoms in the footer socket, each as ['atom' => 'name', 'properties' => []]
+        "container" => ["type" => "boolean", "default" => true], // Wrap this component in a container
         "grid_gap" => ["type" => "string", "default" => "default"],
-        "sidebars" => [
-            "type" => "object",
-            "default" => [],
-        ],
-        "video" => ["type" => "string", "default" => ""],
+        "sidebars" => ["type" => "object", "default" => []], // The sidebar ids as keys and the grid class as value
+        "video" => ["type" => "string", "default" => "", "url" => true], // The url for a video background
     ];
 
     protected function prepare_attributes(array $molecule): array
     {
-        if (!isset($molecule["attributes"]["itemscope"])) {
-            $molecule["attributes"]["itemscope"] = "itemscope";
-        }
-        if (!isset($molecule["attributes"]["itemtype"])) {
-            $molecule["attributes"]["itemtype"] = "http://schema.org/WPFooter";
-        }
-
-        return $molecule;
+        return $this->default_attributes($molecule, [
+            "itemscope" => "itemscope",
+            "itemtype" => "http://schema.org/WPFooter",
+        ]);
     }
 }

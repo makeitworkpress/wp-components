@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Terms extends Component
 {
+    protected static $merge_deep = false;
+
     public static $block = [
         "name" => "wpc/terms",
         "title" => "Terms",
@@ -20,28 +22,23 @@ class Terms extends Component
     ];
 
     public static $atts = [
-        "after" => ["type" => "string", "default" => ""],
-        "args" => ["type" => "object", "default" => ["taxonomy" => "post_tag"]],
-        "before" => ["type" => "string", "default" => ""],
-        "hover_item" => ["type" => "string", "default" => ""],
-        "seperator" => ["type" => "string", "default" => "/"],
-        "terms" => ["type" => "array", "default" => []],
-        "term_style" => [
-            "type" => "string",
-            "default" => "normal",
-            "enum" => ["normal", "button"],
-        ],
+        "after" => ["type" => "string", "default" => "", "rich" => true], // Content after each term
+        "args" => ["type" => "object", "default" => ["taxonomy" => "post_tag"]], // Arguments for get_terms
+        "before" => ["type" => "string", "default" => "", "rich" => true], // Content before each term
+        "hover_item" => ["type" => "string", "default" => ""], // A hover.css class applied to each item. Requires hover to be set true in Boot().
+        "seperator" => ["type" => "string", "default" => "/"], // Content that seperates terms
+        "terms" => ["type" => "array", "default" => []], // A custom array of terms
+        "term_style" => ["type" => "string", "default" => "normal", "enum" => ["normal", "button"]],
     ];
 
     protected function prepare_attributes(array $atom): array
     {
-        // Get terms if not provided
         if (empty($atom["terms"])) {
             $atom["terms"] = get_terms($atom["args"]);
         }
 
         // Save taxonomy for filtering
-        if (isset($atom["args"]["taxonomy"])) {
+        if (isset($atom["args"]["taxonomy"]) && !isset($atom["attributes"]["data"]["taxonomy"])) {
             $atom["attributes"]["data"]["taxonomy"] = $atom["args"]["taxonomy"];
         }
 

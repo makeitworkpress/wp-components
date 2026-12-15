@@ -20,46 +20,45 @@ class Termlist extends Component
     ];
 
     public static $atts = [
-        "id" => ["type" => "integer", "default" => 0],
-        "schema" => ["type" => "boolean", "default" => true],
-        "taxonomies" => ["type" => "object", "default" => []],
+        "id" => ["type" => "integer", "default" => 0], // The post id. Defaults to the current post
+        "schema" => ["type" => "boolean", "default" => true], // Whether to incorporate schema.org microdata or not
+        "taxonomies" => ["type" => "object", "default" => []], // Format: 'category' => ['after' => '', 'before' => '', 'icon' => '', 'schema' => 'genre', 'seperator' => ', ']
     ];
+
+    protected static function runtime_defaults(): array
+    {
+        return ["id" => get_the_ID()];
+    }
 
     protected function prepare_attributes(array $atom): array
     {
-        if (empty($atom["id"])) {
-            global $post;
-            $atom["id"] = isset($post) ? $post->ID : get_the_ID();
+        if (!$atom["id"]) {
+            $post = get_post();
+            $atom["id"] = isset($post->ID) ? $post->ID : 0;
         }
 
-        // Show default taxonomies if empty
+        // Show the default taxonomies of a post if none are given
         if (empty($atom["taxonomies"])) {
-            $taxonomies = get_post_taxonomies($atom["id"]);
-
-            if (is_array($taxonomies)) {
-                foreach ($taxonomies as $taxonomy) {
-                    // Skip polylang taxonomies
-                    if (in_array($taxonomy, ["language", "post_translations"])) {
-                        continue;
-                    }
-
-                    $schema = "";
-                    if ($taxonomy == "category") {
-                        $schema = "genre";
-                    } elseif ($taxonomy == "post_tag") {
-                        $schema = "keywords";
-                    }
-
-                    $icon = $taxonomy == "post_tag" ? "fas fa-tag" : "fas fa-dot-circle";
-
-                    $atom["taxonomies"][$taxonomy] = [
-                        "after" => "",
-                        "before" => "",
-                        "icon" => $icon,
-                        "schema" => $schema,
-                        "seperator" => ", ",
-                    ];
+            foreach ((array) get_post_taxonomies($atom["id"]) as $taxonomy) {
+                // Skip polylang taxonomies
+                if (in_array($taxonomy, ["language", "post_translations"])) {
+                    continue;
                 }
+
+                $schema = "";
+                if ($taxonomy == "category") {
+                    $schema = "genre";
+                } elseif ($taxonomy == "post_tag") {
+                    $schema = "keywords";
+                }
+
+                $atom["taxonomies"][$taxonomy] = [
+                    "after" => "",
+                    "before" => "",
+                    "icon" => $taxonomy == "post_tag" ? "fas fa-tag" : "fas fa-dot-circle",
+                    "schema" => $schema,
+                    "seperator" => ", ",
+                ];
             }
         }
 

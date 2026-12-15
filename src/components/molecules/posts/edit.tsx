@@ -17,7 +17,7 @@ const ServerSideRender = wp.serverSideRender;
 
 interface PostsAttributes extends Partial<BaseAttributes> {
   ajax: boolean;
-  filter: any[];
+  filter: boolean | Record<string, any>;
   grid_gap: string;
   infinite: boolean;
   none: string;

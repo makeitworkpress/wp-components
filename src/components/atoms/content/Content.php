@@ -20,21 +20,13 @@ class Content extends Component
     ];
 
     public static $atts = [
-        "content" => ["type" => "string", "default" => ""],
-        "schema" => ["type" => "boolean", "default" => true],
-        "type" => [
-            "type" => "string",
-            "default" => "content",
-            "enum" => ["content", "excerpt"],
-        ],
+        "content" => ["type" => "string", "default" => "", "rich" => true], // Allows developers to set their own string of content
+        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "type" => ["type" => "string", "default" => "content", "enum" => ["content", "excerpt"]],
     ];
 
     protected function prepare_attributes(array $atom): array
     {
-        if ($atom["schema"]) {
-            $atom["attributes"]["itemprop"] = "text";
-        }
-
-        return $atom;
+        return $this->default_attributes($atom, ["itemprop" => "text"], (bool) $atom["schema"]);
     }
 }

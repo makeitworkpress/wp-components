@@ -9,6 +9,6 @@ if (!$atom["description"]) {
 $tag = $atom["tag"];
 ?>
 
-<<?php echo $tag; ?> <?php echo $attributes; ?>>
-    <?php echo $atom["description"]; ?>
-</<?php echo $tag; ?>>
+<<?php echo tag_escape($tag); ?> <?php echo $attributes; ?>>
+    <?php echo wp_kses_post($atom["description"]); ?>
+</<?php echo tag_escape($tag); ?>>

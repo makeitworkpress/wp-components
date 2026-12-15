@@ -11,10 +11,10 @@ if (!class_exists('WooCommerce')) {
     <?php if ($atom["icon"]) {
         $count = WC()->cart->get_cart_contents_count();
     ?>
-        <a class="atom-cart-icon" href="<?php echo wc_get_cart_url(); ?>">
+        <a class="atom-cart-icon" href="<?php echo esc_url(wc_get_cart_url()); ?>">
             <i class="fas fa-shopping-cart"></i>
             <?php if ($count > 0) { ?>
-                <span class="atom-cart-count"><?php echo $count; ?></span>
+                <span class="atom-cart-count"><?php echo intval($count); ?></span>
             <?php } ?>
         </a>
     <?php }

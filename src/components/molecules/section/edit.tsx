@@ -108,6 +108,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         <BaseAttributesPanel
           attributes={attributes}
           setAttributes={setAttributes}
+          exclude={["grid"]}
         />
       </InspectorControls>
 

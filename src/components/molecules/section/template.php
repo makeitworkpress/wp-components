@@ -3,7 +3,7 @@ defined("ABSPATH") or die("Go eat veggies!");
 
 $tag = esc_attr($molecule['tag']);
 ?>
-<<?php echo $tag; ?> <?php echo $attributes; ?>>
+<<?php echo tag_escape($tag); ?> <?php echo $attributes; ?>>
 
     <?php do_action('components_section_before', $molecule); ?>
 
@@ -89,4 +89,4 @@ $tag = esc_attr($molecule['tag']);
         <?php do_action('components_' . sanitize_key($molecule['custom_action']) . '_after', $molecule); ?>
     <?php } ?>
 
-</<?php echo $tag; ?>>
+</<?php echo tag_escape($tag); ?>>

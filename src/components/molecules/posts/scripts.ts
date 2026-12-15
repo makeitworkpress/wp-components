@@ -1,7 +1,7 @@
 /**
  * Defines the custom posts scripts
  */
-import Component from '../types/component';
+import Component from "@scripts/types/component";
 declare let sr: any;
 
 const Posts: Component = {
@@ -12,12 +12,12 @@ const Posts: Component = {
         if( ! this.elements || this.elements.length < 1) {
             return;
         }
-        
+
         for( const element of this.elements ) {
             this.setupInfiniteScroll(element);
             this.setupPagination(element);
         }
-        
+
     },
 
     /**
@@ -41,7 +41,7 @@ const Posts: Component = {
 
         let pageNumber = 1;
         let loading = false; // Determines if we are loading or when all pages are load.
-        
+
         window.addEventListener('scroll', () => {
 
             let url = '';
@@ -103,7 +103,7 @@ const Posts: Component = {
                     }
 
                 });
-            
+
         });
 
     },
@@ -111,7 +111,7 @@ const Posts: Component = {
     /**
      * Setup regular, dynamic pagination for the post wrapper element
      * @param element The post wrapper element
-     */    
+     */
     setupPagination(element: HTMLElement): void {
 
         if( ! element.classList.contains('molecule-posts-ajax') ) {
@@ -119,7 +119,7 @@ const Posts: Component = {
         }
 
         const paginationAnchors = element.querySelectorAll('.atom-pagination a') as NodeListOf<HTMLAnchorElement>;
-        
+
         if( paginationAnchors.length < 1 ) {
             return;
         }
@@ -139,12 +139,12 @@ const Posts: Component = {
      * @param anchor The button that is clicked
      */
     paginationClickHandler(element: HTMLElement, anchor: HTMLAnchorElement): void {
-        
+
         const target = anchor.href;
 
         if( ! target.includes(window.location.origin) ) {
             return;
-        }        
+        }
 
         element.classList.add('components-loading');
 
@@ -167,7 +167,7 @@ const Posts: Component = {
                     oldPosts.remove();
                     element.append(newPosts);
                 }
-                
+
                 if(oldPagination && newPagination) {
                     oldPagination.remove();
                     element.append(newPagination);
@@ -178,7 +178,7 @@ const Posts: Component = {
                     window.scrollBy({
                         top: element.getBoundingClientRect().top,
                         behavior: 'smooth'
-                    })            
+                    })
                 }, 500);
 
                 // Sync our scroll-reveal from the global object
@@ -188,7 +188,7 @@ const Posts: Component = {
 
                 // Because our dom is reconstructed, we need to setup pagination again for the given element
                 this.setupPagination(element);
-                
+
             });
 
     }

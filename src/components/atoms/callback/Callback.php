@@ -1,14 +1,18 @@
+<?php
+namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
- <?php 
+use MakeitWorkPress\WP_Components\Components\Component;
+
+defined("ABSPATH") or die("Go eat veggies!");
+
 /**
- * Echo's a simple callback from the $atom variable
+ * Executes a callback, for example to echo a custom value within a molecule. Not available as a block.
  */
-$atom = wp_parse_args( $atom, [
-    'callback'    => '' // Either a string or an array for class methods
-] ); 
+class Callback extends Component
+{
+    protected static $merge_deep = false;
 
-if( ! $atom['callback'] ) {
-    return;
+    public static $atts = [
+        "callback" => ["type" => ["string", "array"], "default" => ""], // A function name or [class/object, method]
+    ];
 }
-
-call_user_func( $atom['callback'] );

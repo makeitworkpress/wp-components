@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Pagination extends Component
 {
+    protected static $merge_deep = false;
+
     public static $block = [
         "name" => "wpc/pagination",
         "title" => "Pagination",
@@ -22,15 +24,19 @@ class Pagination extends Component
     public static $atts = [
         "format" => ["type" => "string", "default" => "/page/%#%"],
         "next" => ["type" => "string", "default" => "&rsaquo;"],
-        "pagination" => ["type" => "string", "default" => ""],
+        "pagination" => ["type" => "string", "default" => "", "rich" => true], // Custom pagination html
         "prev" => ["type" => "string", "default" => "&lsaquo;"],
         "size" => ["type" => "integer", "default" => 2],
-        "type" => [
-            "type" => "string",
-            "default" => "numbers",
-            "enum" => ["numbers", "arrows", "post"],
-        ],
+        "type" => ["type" => "string", "default" => "numbers", "enum" => ["numbers", "arrows", "post"]], // Arrows, numbers or post (for in post navigation)
     ];
+
+    protected static function runtime_defaults(): array
+    {
+        global $wp_query;
+
+        // The query to paginate, not available as block attribute
+        return ["query" => $wp_query];
+    }
 
     protected function prepare_attributes(array $atom): array
     {

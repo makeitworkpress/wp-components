@@ -13,13 +13,14 @@ if ($molecule['thumbnail_size']) {
 }
 
 // Output slider options as JS variable
-add_action('wp_footer', function() use ($molecule, $slider_id) {
-    echo '<script type="text/javascript">var slider' . esc_js($slider_id) . ' = ' . json_encode($molecule['options']) . ';</script>';
+add_action('wp_footer', function() use ($molecule) {
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+    echo '<script type="text/javascript">window[' . wp_json_encode('slider' . $molecule['attributes']['data']['id'], $flags) . '] = ' . wp_json_encode($molecule['options'], $flags) . ';</script>';
 });
 
 // Enqueue slider script
-if (!wp_script_is('tinyslider') && apply_filters('components_slider_script', true)) {
-    wp_enqueue_script('tinyslider');
+if (!wp_script_is('tinyslider-js') && apply_filters('components_slider_script', true)) {
+    wp_enqueue_script('tinyslider-js');
 }
 ?>
 
@@ -38,7 +39,11 @@ if (!wp_script_is('tinyslider') && apply_filters('components_slider_script', tru
                 'itemtype' => $molecule['schema'] ? 'http://www.schema.org/CreativeWork' : false,
             ]);
             $slide_atts['class'] .= ' molecule-slide-wrapper';
-            $slide_attributes = MakeitWorkPress\WP_Components\Props::attributes($slide_atts);
+
+            // Slides support the common properties (such as background and overlay), as atoms and molecules do
+            $slide['attributes'] = $slide_atts;
+            $slide_properties = MakeitWorkPress\WP_Components\Props::set_default_properties('slide', $slide);
+            $slide_attributes = MakeitWorkPress\WP_Components\Props::attributes($slide_properties['attributes']);
         ?>
 
             <li class="slide">

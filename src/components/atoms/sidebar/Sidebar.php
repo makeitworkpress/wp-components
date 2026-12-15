@@ -6,7 +6,7 @@ use MakeitWorkPress\WP_Components\Components\Component;
 defined("ABSPATH") or die("Go eat veggies!");
 
 /**
- * Displays a WordPress sidebar
+ * Displays one or more WordPress sidebars
  */
 class Sidebar extends Component
 {
@@ -20,14 +20,14 @@ class Sidebar extends Component
     ];
 
     public static $atts = [
-        "sidebars" => ["type" => "array", "default" => []],
+        "sidebars" => ["type" => "array", "default" => [], "items" => ["type" => "string"]], // The sidebar ids
     ];
 
     protected function prepare_attributes(array $atom): array
     {
-        $atom["attributes"]["itemscope"] = "itemscope";
-        $atom["attributes"]["itemtype"] = "http://www.schema.org/WPSideBar";
-
-        return $atom;
+        return $this->default_attributes($atom, [
+            "itemscope" => "itemscope",
+            "itemtype" => "http://www.schema.org/WPSideBar",
+        ]);
     }
 }

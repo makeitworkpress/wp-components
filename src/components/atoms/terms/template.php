@@ -31,15 +31,15 @@ $i = 0;
     ?>
         <li>
             <?php if ($atom["before"]) {
-                echo $atom["before"];
+                echo wp_kses_post($atom["before"]);
             } ?>
 
-            <a class="atom-term<?php echo $term_class; ?>" href="<?php echo $term_link; ?>" data-id="<?php echo $term->term_id; ?>">
-                <?php echo $term->name; ?>
+            <a class="atom-term<?php echo esc_attr($term_class); ?>" href="<?php echo esc_url($term_link); ?>" data-id="<?php echo intval($term->term_id); ?>">
+                <?php echo esc_html($term->name); ?>
             </a>
 
             <?php if ($atom["after"]) {
-                echo $atom["after"];
+                echo wp_kses_post($atom["after"]);
             } ?>
         </li>
 
@@ -47,7 +47,7 @@ $i = 0;
         if ($atom["seperator"]) {
             $i++;
             if ($i != $count) {
-                echo '<span class="atom-terms-seperator">' . $atom["seperator"] . '</span>';
+                echo '<span class="atom-terms-seperator">' . wp_kses_post($atom["seperator"]) . '</span>';
             }
         }
         ?>

@@ -35,8 +35,13 @@ class WPC_App {
    */
   private initialize() {
     document.addEventListener('DOMContentLoaded', () => {
+      // An error in one module should not prevent the other modules from initializing
       for( const key in this.modules ) {
-        this.modules[key].init();
+        try {
+          this.modules[key].init();
+        } catch (error) {
+          console.error(error);
+        }
       }
 
       InitOverlays();

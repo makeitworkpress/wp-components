@@ -45,7 +45,7 @@ const Search: Component = {
         const results = element.querySelector('.atom-search-results') as HTMLElement;
         const loadingIcon = element.querySelector('.fa-circle-notch') as HTMLElement;
 
-        let timer: NodeJS.Timeout;
+        let timer: ReturnType<typeof setTimeout>;
         let value: string;
 
         if( ! element.classList.contains('atom-search-ajax') ) {
