@@ -185,6 +185,8 @@ The PHP API, helper functions, hooks, script handles and localized data are the 
 * Template output is escaped. Text properties keep inline HTML allowed by `wp_kses_post`, but other markup (such as inline `<svg>` or `<script>`) in labels and titles is removed.
 * The global javascript variables of the map, slider and posts molecules are set as `window["id"] = ...` with hex-escaped JSON. The posts variable only contains `ajax`, `filter`, `infinite`, `query_args` and `view` instead of the full molecule and query.
 * The ajax search and rating handlers validate their input more strictly (see Ajax actions). Visitors can rate a post once per day by default.
+* Twitter is renamed to X in the share and social atoms: the key is now `x` and the share link points to x.com. The `twitter` key still works for `enabled`, `networks`, `urls`, `icons` and `titles`, and the `components-twitter` class is still added next to `components-x`. The Twitter icon is kept, as Font Awesome 5 has no X icon.
+* Pocket and StumbleUpon are removed from the share atom, because these services no longer exist.
 * Only the `public_rate` and `public_search` methods of the Ajax class are registered as ajax actions (`Ajax::ACTIONS`).
 
 &nbsp;

@@ -50,11 +50,11 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             placeholder={__("Share:", "wp-components")}
           />
           <TextControl
-            label={__("Twitter Via", "wp-components")}
+            label={__("X Via", "wp-components")}
             value={via}
             onChange={(value: string) => setAttributes({ via: value })}
             placeholder="username"
-            help={__("Twitter username for via attribution", "wp-components")}
+            help={__("X username for via attribution", "wp-components")}
           />
           <ToggleControl
             label={__("Fixed Position", "wp-components")}

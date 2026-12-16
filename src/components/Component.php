@@ -53,7 +53,7 @@ abstract class Component
         "height" => ["type" => "string", "default" => ""],
         "hover" => ["type" => "string", "default" => ""],
         "overlay" => ["type" => ["string", "object"], "default" => ""],
-        "parallax" => ["type" => ["string", "boolean"], "default" => ""],
+        "parallax" => ["type" => ["boolean", "string"], "default" => ""], // Boolean first, as WordPress uses the first type that matches. Block previews send booleans as text.
         "position" => ["type" => "string", "default" => ""],
         "rounded" => ["type" => ["string", "boolean"], "default" => ""],
         "video" => ["type" => "string", "default" => "", "url" => true],
