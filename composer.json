@@ -3,7 +3,7 @@
     "description": "WP Components contains a wide selection of common elements that can be found on WordPress websites and can be used to speed up development.",
     "license": "GPL",
     "require": {
-        "php": ">=5.3"
+        "php": ">=8.0"
     },
     "autoload": {
         "psr-4": {

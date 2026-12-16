@@ -1,0 +1,128 @@
+# AGENTS.md
+
+Guidance for developers and AI agents working on WP Components. Read README.md first for the public usage.
+
+## What this library is
+A WordPress library (not a plugin) that is bundled inside themes and plugins. Every component (atom or molecule) is rendered by one PHP template and can be used both:
+* through PHP: `Build::atom()`, `Build::molecule()`, `wpc_atom()`, `wpc_molecule()`
+* as a dynamic Gutenberg block `wpc/{name}`, which uses `render_callback` and the same PHP template.
+
+Because the library is copied into many themes, **backwards compatibility with the released 1.x API (`master` branch) is the most important constraint**. See "Backwards compatibility contract" below.
+
+## Layout
+
+```
+src/
+  Boot.php        Configuration, constants, assets, starts Ajax and Blocks
+  Build.php       Public render API (atom, molecule, render_block), component loading, BC helpers
+  Blocks.php      Registers block categories and a block per component
+  Ajax.php        Ajax actions (public_rate, public_search)
+  Props.php       Property helpers: camelCase conversion, attributes, defaults, sanitization
+  includes/functions.php   Global helper functions (wpc_atom, wpc_molecule, wpc_attributes, wpc_multi_parse)
+  assets/         Shared TypeScript (scripts/, editor/ for block UI) and LESS, version.php (generated)
+  components/
+    Component.php                     Abstract base class
+    atoms/{name}/{Class}.php          Schema and preparation logic
+    atoms/{name}/template.php         Template; receives $atom and $attributes
+    atoms/{name}/edit.tsx             Block editor UI (blocks are only registered for classes with $block)
+    atoms/{name}/scripts.ts           Front-end module (optional)
+    atoms/{name}/styles.less          Styles (optional)
+    molecules/{name}/...              Same, template receives $molecule
+public/           Compiled output (committed): wpc-scripts.min.js, wpc-styles.min.css, blocks/, vendor/
+build.mjs         esbuild + less build
+```
+
+### Naming rules
+* Component names are lowercase kebab-case (`archive-title`), validated with `^[a-z0-9]+(-[a-z0-9]+)*$` before anything is loaded.
+* The class is the PascalCase name (`ArchiveTitle`) in `MakeitWorkPress\WP_Components\Components\Atoms` or `...\Molecules`.
+* Names that are reserved words in PHP get the type as suffix: `list` → `ListAtom`, `string` → `StringAtom` (`Build::RESERVED_NAMES`).
+* Component classes are not autoloadable by PSR-4 (folder names are kebab-case); `Build::load_component()` requires them.
+
+## Rendering pipeline
+`Build::atom|molecule()` → `Build::render()` → `new {Class}($type, $props)` → `Component::parse_properties()`:
+
+1. `Props::convert_camels()` – legacy camelCase → snake_case (snake_case wins when both are given).
+2. `static::convert_legacy_properties()` – component specific legacy conversion (e.g. nested props in posts).
+3. Sanitization, **only when rendering a block** (`Build::is_sanitizing()`).
+4. `Props::set_default_properties()` – common property classes (align, background, grid, ...).
+5. Filter `components_{type}_properties` (`$props, $name`).
+6. Merge with defaults from `$atts` + `runtime_defaults()`; deep merge, or shallow (`wp_parse_args`) when `$merge_deep = false`.
+7. `prepare_attributes()` – component specific logic.
+8. `render()` includes the template with `${type}` (array of props, `attributes` still an array) and `$attributes` (rendered string).
+
+### Component class conventions
+* `public static $block` – block metadata. Leave it out for PHP-only components (`callback`, `string`).
+* `public static $atts` – JSON-schema-like property definition, used for defaults, block attributes and sanitization. Each key needs a `type` and a `default`. Multiple types are allowed (`["string", "boolean"]`).
+* Internal schema keys, stripped before `register_block_type()` by `Props::clean_schema()`:
+  * `"url" => true` – sanitized with `esc_url_raw` (keeps `''` and the special value `'post'`).
+  * `"rich" => true` – sanitized with `wp_kses_post` instead of `sanitize_text_field`.
+  * `"delegate" => true` – nested component properties, sanitized by the nested component.
+* `protected static function runtime_defaults(): array` – defaults that need WordPress at runtime (translations, `get_the_ID()`, `$wp_query`). They only apply when the key is missing, as in 1.x.
+* `protected static $merge_deep = false` – for components that used `wp_parse_args` in 1.x. Changing this changes how nested arrays merge, so don't.
+* `default_attributes($props, $attributes, $enabled)` – set HTML attributes (such as schema `itemprop`) only if not given, and remove them when disabled.
+* Use `WP_COMPONENTS_LANGUAGE` as text domain.
+
+### Templates
+* Start with `defined("ABSPATH") or die(...)` and `if (!$atom[...]) return;` checks.
+* `echo $attributes` is already escaped. Escape everything else on output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`). Props from PHP are not sanitized.
+* Keep the 1.x markup and class names (`atom-{name}`, `molecule-{name}`, `components-*`). Themes style against them.
+
+## Backwards compatibility contract
+Don't rename, remove or change the meaning of the following without a major version and a note in README "Upgrading":
+
+* PHP API: `Build::atom()`, `Build::molecule()` (echo by default, return a string with `$render = false`), `Build::attributes()`, `Build::multi_parse_args()`, `Build::multiParseArgs()`, `Build::set_default_properties()`, `Build::convert_camels()`.
+* Functions: `wpc_atom()`, `wpc_molecule()`, `wpc_attributes()` (returns a string), `wpc_multi_parse()`.
+* `Boot` configuration keys (`animate`, `css`, `fontawesome`, `hover`, `js`, `language`, `maps`, `scrollreveal`, `tinyslider`; new: `blocks`).
+* Constants: `WP_COMPONENTS_ASSETS`, `WP_COMPONENTS_PATH`, `WP_COMPONENTS_LANGUAGE` (new: `WP_COMPONENTS_VERSION`). They are only defined when not defined yet, so themes can override them.
+* Handles: `wpc-js`, `wpc-css`, `tinyslider-js`, `tinyslider-css`, `scrollreveal-js`, `google-maps-js`, `wpc-font-awesome`, `wpc-animate-css`, `wpc-hover-css`. Localized object `wpc` with `ajaxUrl`, `restUrl`, `debug`, `nonce`.
+* Ajax actions `public_rate`, `public_search`, nonce action `cucumber`, meta keys `components_rating`, `components_rating_count`.
+* All filters and actions listed in README "Hooks", including their arguments.
+* Property names, their defaults and the legacy camelCase names. Deprecated `post-header` / `post-footer` molecules.
+* Template variables `$atom` / `$molecule` (with `attributes` as array) and the rendered markup/classes.
+* Ajax actions are listed in `Ajax::ACTIONS`; actions starting with `public_` are also registered for logged-out users. Add a new action to that list explicitly.
+
+Intentional 2.0 changes are listed in README "Upgrading from 1.x". Add to that list when you make another one.
+
+## Trust model and security rules
+* **PHP API = trusted developer input.** It is not sanitized (as in 1.x). Templates must still escape on output.
+* **Block path = untrusted (post content, editable by contributors).** `Build::render_block()` enables sanitization against `$atts`, including nested components. Any new property needs a correct schema (`url`, `rich`, enum) or it is sanitized with `sanitize_text_field`.
+* `attributes` keys are restricted to `[a-zA-Z0-9_\-:.]` and values are escaped with `esc_attr` by `Props::attributes()`.
+* In the block path, every `attributes` array (also nested, e.g. `post_properties.attributes`) passes `Props::sanitize_html_attributes()`: an allowlist (`Props::BLOCK_ALLOWED_ATTRIBUTES` + `aria-*`/`data-*`, filter `components_block_allowed_attributes`) that keeps microdata (`itemprop`, `itemscope`, `itemtype`, `itemid`, `itemref`), sanitizes `href` with `esc_url_raw` and `style` with `safecss_filter_attr`.
+* Properties that reach files, queries, meta or scripts need extra validation in `prepare_attributes()` when `Build::is_sanitizing()`, as done for comments `template`, meta `key`/`id`, map `id`/`styles` and posts `query`/`query_args`.
+* Escape on output in templates: `esc_attr` for attribute values and classes, `esc_url` for links (add protocols such as `whatsapp` explicitly), `tag_escape` for tag names, `wp_kses_post` for short texts that may contain inline HTML. Leave HTML generated by WordPress and `rich` content properties as they are.
+* Inline script data is printed as `window[<json key>] = <json>` with `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT`.
+* Never pass request data (`$_GET`, `$_POST`) to output without `wp_unslash` + sanitizing + escaping.
+* Ajax handlers: verify the nonce, check capabilities where relevant and validate every input.
+* `Build::error()` only outputs messages when `WP_DEBUG` is on; it always fires `components_error`.
+
+## Block editor
+* `build.mjs` creates a virtual entry per component with an `edit.tsx`, which calls `wp.blocks.registerBlockType("wpc/{name}", { edit, save: () => null })` unless it is already registered. Output: `public/blocks/wpc-{name}-edit.min.js`.
+* WordPress packages and React are externals (`window.wp.*`, `window.React`); script dependencies are declared in `Blocks.php`.
+* Shared editor UI lives in `src/assets/scripts/editor` (`BaseAttributesPanel`, `BlockWrapper`). Use `exclude` on `BaseAttributesPanel` when a component redefines a base attribute (e.g. boolean `grid` in list and section).
+* Attribute names and types in `edit.tsx` must match `$atts` in PHP, or block validation/REST schema checks fail.
+
+## Front-end scripts
+* `src/assets/scripts/scripts.ts` initializes every module in `modules.ts` on `DOMContentLoaded`; an exception in one module is caught and logged so others keep working.
+* Modules must handle missing elements (return early), since components may be absent or rendered without optional parts.
+* Globals (`wpc`, `google`, `tns`) are typed in `src/assets/scripts/types/globals.d.ts`.
+
+## Build and checks
+```bash
+npm ci            # requires Node.js 20 or higher
+npm run build                                   # also regenerates src/assets/version.php
+npm run typecheck
+find src -name '*.php' -exec php -l {} \;       # PHP 8.0+ syntax
+```
+Commit the `public/` output together with the source changes.
+
+## Testing
+There is no automated test suite in the repository. Changes were verified with an external harness that boots WordPress core functions and:
+* renders every component with representative props through PHP and diffs the output (attribute-order-insensitive) against the `master` branch;
+* registers all blocks, validates schema defaults with `rest_validate_value_from_schema`, renders every block with defaults and checks sanitization of hostile input (attribute allowlist incl. microdata, map/posts/slider scripts, query args, comments template, meta, ajax rating/search limits, template escaping);
+* statically compares each `edit.tsx` (attribute names, TypeScript types, defaults, select options, nested keys, control value types) with the registered PHP schema;
+* renders the theme's `components.php` usage page end to end.
+
+When changing a component, at least render it through `wpc_atom`/`wpc_molecule` and as block (`Build::render_block`) with `WP_DEBUG` on and check for notices, and compare the markup with the previous version.
+
+## Requirements
+PHP 8.0+ (uses PHP 8 functions such as `str_contains`; only linted and tested on PHP 8.2), WordPress 6.3+ (block API version 3).

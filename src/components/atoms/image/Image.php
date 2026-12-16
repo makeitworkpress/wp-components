@@ -1,0 +1,48 @@
+<?php
+namespace MakeitWorkPress\WP_Components\Components\Atoms;
+
+use MakeitWorkPress\WP_Components\Components\Component;
+
+defined("ABSPATH") or die("Go eat veggies!");
+
+/**
+ * Displays an image, by default the featured image
+ */
+class Image extends Component
+{
+    protected static $merge_deep = false;
+
+    public static $block = [
+        "name" => "wpc/image",
+        "title" => "Image",
+        "description" => "Displays a featured image.",
+        "category" => "wpc-atoms",
+        "icon" => "format-image",
+        "keywords" => ["image", "picture", "thumbnail", "featured"],
+    ];
+
+    public static $atts = [
+        "enlarge" => ["type" => "boolean", "default" => false],
+        "image" => ["type" => ["integer", "string"], "default" => ""], // An attachment id, image html or a meta key that holds an attachment id. Defaults to the featured image
+        "link" => ["type" => "string", "default" => "", "url" => true], // A custom link from the image. Also accepts 'post' to load the permalink for the post
+        "post" => ["type" => ["integer", "null"], "default" => null], // The post to retrieve the featured image from
+        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "size" => ["type" => "string", "default" => "large"],
+    ];
+
+    protected function prepare_attributes(array $atom): array
+    {
+        // Link to post
+        if ($atom["link"] == "post") {
+            $atom["link"] = is_numeric($atom["post"]) || is_object($atom["post"])
+                ? esc_url(get_permalink($atom["post"]))
+                : esc_url(get_permalink());
+        }
+
+        if ($atom["enlarge"]) {
+            $atom["attributes"]["class"] .= " atom-image-enlarge";
+        }
+
+        return $atom;
+    }
+}

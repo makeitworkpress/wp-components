@@ -1,0 +1,58 @@
+<?php
+namespace MakeitWorkPress\WP_Components\Components\Atoms;
+
+use MakeitWorkPress\WP_Components\Components\Component;
+
+defined("ABSPATH") or die("Go eat veggies!");
+
+/**
+ * Displays social links
+ */
+class Social extends Component
+{
+    protected static $merge_deep = false;
+
+    public static $block = [
+        "name" => "wpc/social",
+        "title" => "Social",
+        "description" => "Displays social media profile links.",
+        "category" => "wpc-atoms",
+        "icon" => "share-alt2",
+        "keywords" => ["social", "links", "profiles", "networks"],
+    ];
+
+    public static $atts = [
+        "color_background" => ["type" => "boolean", "default" => true],
+        "hover_item" => ["type" => "string", "default" => ""], // A hover.css class applied to each item. Requires hover to be set true in Boot().
+        "icons" => [
+            "type" => "object",
+            "default" => [
+                "email" => "far fa-envelope",
+                "telephone" => "fas fa-phone",
+                "facebook" => "fab fa-facebook",
+                "instagram" => "fab fa-instagram",
+                "twitter" => "fab fa-twitter",
+                "linkedin" => "fab fa-linkedin",
+                "youtube" => "fab fa-youtube",
+                "pinterest" => "fab fa-pinterest",
+                "dribbble" => "fab fa-dribbble",
+                "github" => "fab fa-github",
+                "behance" => "fab fa-behance",
+                "reddit" => "fab fa-reddit-alien",
+                "stumbleupon" => "fab fa-stumbleupon",
+                "whatsapp" => "fab fa-whatsapp",
+            ],
+        ],
+        "titles" => ["type" => "object", "default" => []], // Titles per network
+        "urls" => ["type" => "object", "default" => []], // Urls per network, as network => url
+    ];
+
+    protected function prepare_attributes(array $atom): array
+    {
+        if ($atom["color_background"]) {
+            $atom["attributes"]["class"] .= " components-background";
+        }
+
+        return $atom;
+    }
+}
