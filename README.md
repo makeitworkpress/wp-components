@@ -1,77 +1,191 @@
 # wp-components
 Many frameworks use a modular approach for designing applications. While developing WordPress websites, we found out we're writing similar code a lot of times, even with existing frameworks and themes. That's why we developed WP Components, a set of common components with minimal styling but many functionalities.
 
-WP Components contains common components that may be used in WordPress development. This helps to speed up development greatly, because the components doens't have to be redeveloped. It is aimed at WordPress Developers.
+WP Components contains common components that may be used in WordPress development. This helps to speed up development greatly, because the components don't have to be redeveloped. It is aimed at WordPress Developers.
 
-The components are seperated in two classes, namely atoms which are single components and molecules which are consisting of multiple atoms.
+The components are separated in two types, namely atoms which are single components and molecules which consist of multiple atoms.
 * An atom is for example a set of **sharing buttons**, a **title**, a **button**, a **search field**, **breadcrumbs** and so forth.
-* A molecule is for example a **site header**, a **grid of posts**, a **slider**, a **header** within an article, and so forth.
+* A molecule is for example a **site header**, a **grid of posts**, a **slider**, a **section** within an article, and so forth.
+
+Every component can be used in two ways:
+1. As a **PHP function** in your templates (`wpc_atom()`, `wpc_molecule()` or the `Build` class), exactly as in version 1.
+2. As a **Gutenberg block** (`wpc/{component}`), rendered on the server by the same PHP template.
 
 WP Components is maintained by [Make it WorkPress](https://makeitwork.press/scripts/wp-components/).
 
 &nbsp;
 ## Installation
 
-Require the Ajax.php, Boot.php and Build.php files in your theme functions.php or a custom plugin. Additionaly, you could also use an autoloader or include it as a repository using Composer. You can read more about autoloading in [the readme of wp-autoload](https://github.com/makeitworkpress/wp-autoload).
+Include the library through Composer (PSR-4 autoloading of `MakeitWorkPress\WP_Components\` to `src/`) or through your own autoloader. You can read more about autoloading in [the readme of wp-autoload](https://github.com/makeitworkpress/wp-autoload).
+
+Component classes live in `src/components/{type}s/{name}/` and are loaded by `Build` itself, so your autoloader only needs to resolve the classes directly in `src/` (`Boot`, `Build`, `Blocks`, `Ajax`, `Props`).
+
+The compiled assets in `public/` are committed, so no build step is needed to use the library.
 
 &nbsp;
 ## Usage
 
 ### Booting Components
-Before building components, you should boot the general script which enqueues the styles and scripts by the components.
-
+Before building components, boot the library. This enqueues the styles and scripts, registers the ajax actions and the blocks.
 
 ```php
 $components = new MakeitWorkPress\WP_Components\Boot();
 ```
 
-If you don't want to include the scripts (which breaks some of the components), you can insert configurations in the component like this:
+You can pass configurations to change what is loaded:
 
 ```php
 $components = new MakeitWorkPress\WP_Components\Boot( ['css' => false, 'js' => false] );
 ```
 
+| Key            | Default           | Description |
+| -------------- | ----------------- | ----------- |
+| `animate`      | `false`           | Loads animate.css (`wpc-animate-css`) |
+| `blocks`       | `true`            | Registers all components as Gutenberg blocks (new in 2.0) |
+| `css`          | `true`            | Loads the component styles (`wpc-css`) |
+| `fontawesome`  | `true`            | Loads Font Awesome (`wpc-font-awesome`) |
+| `hover`        | `false`           | Loads hover.css (`wpc-hover-css`) |
+| `js`           | `true`            | Loads the component scripts (`wpc-js`) and localizes the `wpc` object |
+| `language`     | `'wp-components'` | Text domain, available as `WP_COMPONENTS_LANGUAGE` |
+| `maps`         | `''`              | Google Maps API key. Registers `google-maps-js` when set |
+| `scrollreveal` | `true`            | Loads ScrollReveal (`scrollreveal-js`) |
+| `tinyslider`   | `true`            | Loads tiny-slider (`tinyslider-js`, `tinyslider-css`) |
+
+Disabling `js` breaks interactive components such as the header, menu, modal, rate, search, share, slider and tabs.
+
 ### Rendering an atom
-If you want to render an atom, you have to utilize the Build class, the name of the atom, the properties and eventually if you want to render this atom or return it as a string.
+To render an atom, use the Build class with the name of the atom, its properties and whether it should be echoed (default) or returned as a string.
 
 ```php
-MakeitWorkPress\WP_Components\Build::atom( string $name, array $properties, boolean $render = true );
+MakeitWorkPress\WP_Components\Build::atom( string $name, array $properties = [], bool $render = true );
 ```
 
-For example, rendering an image atom, where the attachment ID of the image is 71, is done in the following manner:
+For example, rendering an image atom where the attachment ID of the image is 71:
 
 ```php
 MakeitWorkPress\WP_Components\Build::atom( 'image', ['image' => 71] );
-```
 
-There is also a shorter function available:
-
-```php
+// Or the shorter function
 wpc_atom( 'image', ['image' => 71] );
 ```
 
 ### Rendering a molecule
-If you want to render a molecule, you have to utilize the Build class and use the name of the molecule, the properties and eventually if you want to render the molecule or return it as a string.
 
 ```php
-MakeitWorkPress\WP_Components\Build::molecule( string $name, array $properties, boolean $render = true );
-```
+MakeitWorkPress\WP_Components\Build::molecule( string $name, array $properties = [], bool $render = true );
 
-For example, rendering the header molecule is done in the following manner:
-
-```php
 MakeitWorkPress\WP_Components\Build::molecule( 'header', ['fixed' => true, 'transparent' => true] );
-```
-
-There is also a shorter function available:
-
-```php
 wpc_molecule( 'header', ['fixed' => true, 'transparent' => true] );
 ```
 
-### Common Properties
-Each component (atom or molecule) can have custom properties and has a set of predefined properties, such as alignment, attributes, background, border, color, float, height, parallax, rounded, width and so forth. 
-These are explained in [the wiki](https://github.com/makeitworkpress/wp-components/wiki/Common-Properties).
+### Available components
+
+| Atoms | |
+| ----- | - |
+| `archive-title`, `author`, `breadcrumbs`, `button`, `callback`, `cart`, `comments`, `content`, `copyright`, `date`, `description`, `image`, `list`, `logo`, `map`, `menu`, `meta`, `modal`, `pagination`, `rate`, `scroll`, `search`, `share`, `sidebar`, `social`, `string`, `tabs`, `termlist`, `terms`, `title`, `type`, `video` | |
+
+| Molecules | |
+| --------- | - |
+| `footer`, `header`, `posts`, `section`, `slider` | |
+
+`post-header` and `post-footer` are deprecated and are rendered as a `section` with the matching `custom_action` and tag. `callback` and `string` are PHP-only and have no block.
+
+### Properties
+Each component has its own properties and a set of common properties, such as `align`, `attributes`, `background`, `border`, `color`, `float`, `grid`, `height`, `parallax`, `rounded`, `video` and `width`. These are explained in [the wiki](https://github.com/makeitworkpress/wp-components/wiki/Common-Properties).
+
+* Properties are written in `snake_case`. Legacy `camelCase` properties (such as `postProperties` or `blogSchema`) are still converted automatically.
+* The `attributes` property contains the HTML attributes of the main element. `class`, `itemprop`, `itemscope`, `itemtype`, `id` and `data` are supported. Data attributes are passed as `['data' => ['id' => 'value']]`.
+* Properties passed through PHP are **not sanitized**. They are treated as developer input, just like in version 1. Escape any user input you pass yourself.
+
+### Helper functions
+
+| Function | Description |
+| -------- | ----------- |
+| `wpc_atom( $name, $props = [], $render = true )` | Renders or returns an atom |
+| `wpc_molecule( $name, $props = [], $render = true )` | Renders or returns a molecule |
+| `wpc_attributes( array $attributes )` | Returns an escaped HTML attribute string |
+| `wpc_multi_parse( $args, $defaults )` | Recursively merges arguments with defaults |
+
+The same functionality is available as `Build::attributes()`, `Build::multi_parse_args()` (and the legacy `Build::multiParseArgs()`), `Build::set_default_properties()` and `Build::convert_camels()`.
+
+&nbsp;
+## Gutenberg blocks
+When `blocks` is enabled, each component (except `callback` and `string`) is registered as a dynamic block named `wpc/{component}` in the **WPC Atoms** or **WPC Molecules** category.
+
+* The block attributes are the component properties (snake_case). The block is rendered on the server with the same template as the PHP function; the editor previews it through `ServerSideRender`.
+* Block properties come from post content, so they **are sanitized** against the schema of the component, including nested components (for instance the atoms inside a header).
+* The editor script for each block is `public/blocks/wpc-{component}-edit.min.js` with handle `wpc-{component}-edit`.
+* Block settings can be changed with the `components_block_settings` filter.
+
+&nbsp;
+## Hooks
+
+### Filters
+| Filter | Arguments | Description |
+| ------ | --------- | ----------- |
+| `components_{type}_path` | `$path, $name` | Template path of a component. `{type}` is `atom` or `molecule`. In 2.0 the default path is `src/components/{type}s/{name}/template.php`. |
+| `components_{type}_properties` | `$properties, $name` | Properties of a component before defaults are merged |
+| `components_block_settings` | `$settings, $name, $type` | Settings passed to `register_block_type` |
+| `components_breadcrumbs` | `$crumbs` | The breadcrumb trail |
+| `components_ajax_search_posts_args` | `$args` | Query arguments for the ajax search |
+| `components_comment_script` | `bool` | Whether to enqueue `comment-reply` |
+| `components_maps_script` | `bool` | Whether to enqueue `google-maps-js` |
+| `components_slider_script` | `bool` | Whether to enqueue `tinyslider-js` |
+| `components_block_allowed_attributes` | `$attributes` | HTML attributes allowed in the `attributes` property of blocks (new in 2.0) |
+| `components_block_query_args` | `$keys` | Query argument keys allowed in the `query_args` of the posts block (new in 2.0) |
+| `components_rate_range` | `['min' => 0, 'max' => 5], $post_id` | Rating range used when the range sent by the browser can't be verified (new in 2.0) |
+| `components_rate_throttle` | `DAY_IN_SECONDS, $post_id` | Seconds before the same visitor can rate a post again. `0` disables it (new in 2.0) |
+| `components_ajax_search_max_number` | `20` | Maximum number of ajax search results (new in 2.0) |
+
+### Actions
+| Action | Description |
+| ------ | ----------- |
+| `components_content_before`, `components_content_after` | Around the content atom |
+| `components_{header,footer,posts,section,slider}_before`, `..._after` | Around molecules |
+| `components_section_container_begin`, `components_section_container_end` | Inside the section container |
+| `components_{custom_action}_before`, `_after`, `_container_begin`, `_container_end` | Sections with a `custom_action` property |
+| `components_posts_post_before`, `components_posts_post_after` | Around each post in the posts molecule |
+| `components_error` | When a component can't be rendered (new in 2.0). Receives the message. |
+
+### Ajax actions
+`public_rate` and `public_search` are registered for logged-in and logged-out users and are verified with the nonce `cucumber` (localized as `wpc.nonce`). Ratings are stored in the post meta `components_rating` and `components_rating_count`.
+
+* `public_rate` only accepts published, public posts without a password. A custom `min`/`max` range is only accepted when it matches the `data-verify` value printed by the rate atom; otherwise `components_rate_range` applies. A visitor (user id or IP address) can rate a post once per `components_rate_throttle` period.
+* `public_search` only searches public post types, limits the number of results to `components_ajax_search_max_number` and only accepts `bottom`, `left`, `right` and `top` for `appear`.
+
+## Security
+* Properties passed through PHP are trusted and not sanitized. Templates escape their output (`esc_attr`, `esc_url`, `tag_escape`, and `wp_kses_post` for texts that may contain inline HTML such as icons). HTML generated by WordPress (menus, images, pagination, content) and HTML properties such as `content`, `form` and `string` are output as given.
+* Block properties are sanitized against the schema of the component. In addition, for blocks:
+  * `attributes` only accepts `class`, `data`, `dir`, `download`, `href`, `id`, `itemid`, `itemprop`, `itemref`, `itemscope`, `itemtype`, `lang`, `rel`, `role`, `style`, `tabindex`, `target`, `title`, `aria-*` and `data-*`. Schema.org microdata keeps working.
+  * The posts block can't pass a custom `query` and its `query_args` are restricted to published posts of public post types (maximum 100).
+  * The map block `id` must be a valid javascript variable name and `styles` must be JSON.
+  * The comments block `template` must be a php file inside the theme, and the meta block only shows public meta of published posts.
+
+&nbsp;
+## Development
+
+```bash
+npm ci            # requires Node.js 20 or higher
+npm run build   # builds public/ (scripts, styles and block editor scripts)
+npm run dev     # watch mode
+npm run typecheck   # TypeScript type check
+```
+
+See [AGENTS.md](AGENTS.md) for the architecture, conventions and backwards compatibility rules.
+
+&nbsp;
+## Upgrading from 1.x
+The PHP API, helper functions, hooks, script handles and localized data are the same. The changes are:
+* **PHP 8.0 or higher is required.**
+* Templates moved from `src/components/{type}s/{name}.php` to `src/components/{type}s/{name}/template.php`. If you override templates through `components_{type}_path`, your custom paths keep working. Code that builds the default path itself must be updated.
+* In templates, `$atom` / `$molecule` still contains all properties, and the rendered attribute string is available as `$attributes`.
+* Components are registered as blocks. Disable this with `['blocks' => false]`.
+* Bug fixes that change output: breadcrumb positions increment, the termlist `genre` itemprop is set, falsy legacy camelCase values (such as `blogSchema => false`) are respected, and the posts molecule doesn't output an empty content wrapper.
+* Errors for unknown components are only displayed when `WP_DEBUG` is enabled. The `components_error` action is always fired.
+* Template output is escaped. Text properties keep inline HTML allowed by `wp_kses_post`, but other markup (such as inline `<svg>` or `<script>`) in labels and titles is removed.
+* The global javascript variables of the map, slider and posts molecules are set as `window["id"] = ...` with hex-escaped JSON. The posts variable only contains `ajax`, `filter`, `infinite`, `query_args` and `view` instead of the full molecule and query.
+* The ajax search and rating handlers validate their input more strictly (see Ajax actions). Visitors can rate a post once per day by default.
+* Only the `public_rate` and `public_search` methods of the Ajax class are registered as ajax actions (`Ajax::ACTIONS`).
 
 &nbsp;
 ## WP Components WIKI
@@ -79,4 +193,4 @@ You can find more information on using components and all the properties that ma
 
 &nbsp;
 ## Compatibility
-WP Components works with PHP 7.3+ and is tested with WordPress 5.8.3 and higher.
+WP Components requires PHP 8.0+ and WordPress 6.3+ (block API version 3). It is tested with PHP 8.2 and WordPress 7.0.
