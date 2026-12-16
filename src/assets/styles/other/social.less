@@ -8,13 +8,12 @@
 @email: #F8694D; 
 @facebook: #3B5998; 
 @instagram: #405de6;
-@twitter: #32CCFE; 
+@x: #000000; 
 @linkedin: #0274B3; 
 @google-plus: #D44036; 
 @youtube: #FF0000; 
 @pinterest: #CB2028; 
 @reddit: #CEE3F8; 
-@pocket: #EF4056; 
 @github: #6e5494; 
 @stumbleupon: #EB4924; 
 @behance: #1769ff; 
@@ -53,10 +52,12 @@
     }        
 }
 
+// The twitter class is kept for backwards compatibility
+.components-x,
 .components-twitter {
-    color: @twitter;
+    color: @x;
     .components-background & {
-        background: @twitter;
+        background: @x;
         color: #fff;
     }        
 }
@@ -121,14 +122,6 @@
     color: @dribbble;
     .components-background & {
         background: @behance;
-        color: #fff;
-    }        
-}
-
-.components-pocket {
-    color: @pocket;
-    .components-background & {
-        background: @pocket;
         color: #fff;
     }        
 }
