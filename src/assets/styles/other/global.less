@@ -13,6 +13,11 @@
 .components-right-appear,
 .components-top-appear {
     visibility: hidden;
+
+    // ScrollReveal doesn't run in the block editor, so previews are always visible
+    .wpc-block-wrapper & {
+        visibility: visible;
+    }
 }
 
 .components-transition {

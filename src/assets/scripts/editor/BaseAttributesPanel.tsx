@@ -5,7 +5,7 @@
  */
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
-const { PanelBody, SelectControl, TextControl } = wp.components;
+const { PanelBody, SelectControl, TextControl, ToggleControl } = wp.components;
 
 export interface BaseAttributes {
   align: string;
@@ -21,7 +21,7 @@ export interface BaseAttributes {
   height: string;
   hover: string;
   overlay: string;
-  parallax: string;
+  parallax: string | boolean;
   position: string;
   rounded: string;
   video: string;
@@ -56,6 +56,15 @@ const ANIMATION_OPTIONS = [
   { label: __("Tada", "wp-components"), value: "tada" },
   { label: __("Wobble", "wp-components"), value: "wobble" },
   { label: __("Zoom In", "wp-components"), value: "zoomIn" },
+];
+
+// The directions supported by ScrollReveal, see InitScrollReveal
+const APPEAR_OPTIONS = [
+  { label: __("None", "wp-components"), value: "" },
+  { label: __("From Bottom", "wp-components"), value: "bottom" },
+  { label: __("From Left", "wp-components"), value: "left" },
+  { label: __("From Right", "wp-components"), value: "right" },
+  { label: __("From Top", "wp-components"), value: "top" },
 ];
 
 const DISPLAY_OPTIONS = [
@@ -133,7 +142,7 @@ export default function BaseAttributesPanel({
     height = "",
     hover = "",
     overlay = "",
-    parallax = "",
+    parallax = false,
     position = "",
     rounded = "",
     video = "",
@@ -246,11 +255,15 @@ export default function BaseAttributesPanel({
           options={ANIMATION_OPTIONS}
           onChange={(value: string) => setAttributes({ animation: value })}
         />
-        <TextControl
+        <SelectControl
           label={__("Appear", "wp-components")}
           value={appear}
+          options={APPEAR_OPTIONS}
           onChange={(value: string) => setAttributes({ appear: value })}
-          help={__("Scroll-triggered appearance", "wp-components")}
+          help={__(
+            "Direction from which the component appears when scrolling (ScrollReveal)",
+            "wp-components",
+          )}
         />
         <SelectControl
           label={__("Hover Effect", "wp-components")}
@@ -258,11 +271,15 @@ export default function BaseAttributesPanel({
           options={HOVER_OPTIONS}
           onChange={(value: string) => setAttributes({ hover: value })}
         />
-        <TextControl
+        {/* Only a boolean adds the components-parallax class, so texts saved by the former text field count as disabled */}
+        <ToggleControl
           label={__("Parallax", "wp-components")}
-          value={parallax}
-          onChange={(value: string) => setAttributes({ parallax: value })}
-          help={__("Parallax scroll effect", "wp-components")}
+          checked={parallax === true}
+          onChange={(value: boolean) => setAttributes({ parallax: value })}
+          help={__(
+            "Moves the background image while scrolling",
+            "wp-components",
+          )}
         />
       </PanelBody>
 
