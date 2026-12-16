@@ -17,7 +17,7 @@ defined("ABSPATH") or die("Go eat veggies!"); ?>
         if (!isset($atom["networks"][$network]["url"])) {
             continue;
         } ?>
-        <a class="atom-network components-<?php echo esc_attr($network); ?><?php if ($atom["hover_item"]) { ?> hvr-<?php echo esc_attr($atom["hover_item"]); ?><?php } ?>" href="<?php echo esc_url($atom["networks"][$network]["url"], array_merge(wp_allowed_protocols(), ["whatsapp"])); ?>" target="_blank" rel="nofollow">
+        <a class="atom-network components-<?php echo esc_attr(in_array($network, ["x", "twitter"], true) ? "x components-twitter" : $network); ?><?php if ($atom["hover_item"]) { ?> hvr-<?php echo esc_attr($atom["hover_item"]); ?><?php } ?>" href="<?php echo esc_url($atom["networks"][$network]["url"], array_merge(wp_allowed_protocols(), ["whatsapp"])); ?>" target="_blank" rel="nofollow">
             <?php if (isset($atom["networks"][$network]["icon"])) { ?>
                 <i class="fab fa-<?php echo esc_attr($atom["networks"][$network]["icon"]); ?> hvr-icon"></i>
             <?php } ?>

@@ -2,6 +2,7 @@
 namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Props;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -18,7 +19,7 @@ class Social extends Component
         "description" => "Displays social media profile links.",
         "category" => "wpc-atoms",
         "icon" => "share-alt2",
-        "keywords" => ["social", "links", "profiles", "networks"],
+        "keywords" => ["social", "links", "profiles", "networks", "x", "twitter"],
     ];
 
     public static $atts = [
@@ -31,7 +32,7 @@ class Social extends Component
                 "telephone" => "fas fa-phone",
                 "facebook" => "fab fa-facebook",
                 "instagram" => "fab fa-instagram",
-                "twitter" => "fab fa-twitter",
+                "x" => "fab fa-twitter", // Font Awesome 5 has no X icon
                 "linkedin" => "fab fa-linkedin",
                 "youtube" => "fab fa-youtube",
                 "pinterest" => "fab fa-pinterest",
@@ -49,6 +50,11 @@ class Social extends Component
 
     protected function prepare_attributes(array $atom): array
     {
+        // Backwards compatibility: the url, icon and title of X can still be set as twitter
+        foreach (["icons", "titles"] as $key) {
+            $atom[$key] = Props::alias_keys((array) $atom[$key], "twitter", "x");
+        }
+
         if ($atom["color_background"]) {
             $atom["attributes"]["class"] .= " components-background";
         }

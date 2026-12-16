@@ -123,6 +123,26 @@ class Props
     }
 
     /**
+     * Makes a value available under both keys if only one of them is set. Used for renamed networks, such as twitter and x.
+     *
+     * @param array  $values The values
+     * @param string $old    The old key
+     * @param string $new    The new key
+     *
+     * @return array The values, available under both keys
+     */
+    public static function alias_keys(array $values, string $old, string $new): array
+    {
+        if (isset($values[$old]) && !isset($values[$new])) {
+            $values[$new] = $values[$old];
+        } elseif (isset($values[$new]) && !isset($values[$old])) {
+            $values[$old] = $values[$new];
+        }
+
+        return $values;
+    }
+
+    /**
      * Adds the default classes and styles for the common properties to the attributes of a component.
      *
      * @param   string  $component  The molecule or atom name
