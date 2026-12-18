@@ -38,7 +38,7 @@ class ListAtom extends Component
             ],
         ],
         "style" => ["type" => "string", "default" => "default", "enum" => ["default", "card"]],
-        "title_tag" => ["type" => "string", "default" => "h4"],
+        "title_tag" => ["type" => "string", "default" => "h4", "enum" => ["h2", "h3", "h4", "h5", "h6", "p", "div", "span", "strong"]],
     ];
 
     protected function prepare_attributes(array $atom): array

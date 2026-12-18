@@ -388,6 +388,7 @@ class Props
      * - boolean: cast to bool
      * - array:   recursive sanitization of the items if 'items' is defined
      * - object:  recursive sanitization of the values. If 'delegate' => true, the value is left for a nested component to sanitize.
+     * - enum:    values that are not one of the options of the enum are replaced by the default
      *
      * @param array $properties     The properties to sanitize
      * @param array $atts           The block attribute definitions with type info
@@ -515,10 +516,31 @@ class Props
      */
     private static function sanitize_value($value, array $att = [])
     {
+        // Delegated values are sanitized by the nested component when it renders. Components that are not available as block can't render in blocks.
         if (!empty($att["delegate"])) {
             return is_array($value) ? $value : [];
         }
 
+        $value = self::sanitize_type($value, $att);
+
+        // Values with a fixed set of options (such as html tags) must be one of these options
+        if (isset($att["enum"]) && is_array($att["enum"]) && !in_array($value, $att["enum"], true)) {
+            return isset($att["default"]) && in_array($att["default"], $att["enum"], true) ? $att["default"] : reset($att["enum"]);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Sanitizes a single value based on the type in its block attribute schema
+     *
+     * @param mixed  $value     The value to sanitize
+     * @param array  $att       The full attribute definition
+     *
+     * @return mixed            The sanitized value
+     */
+    private static function sanitize_type($value, array $att = [])
+    {
         $type = $att["type"] ?? "";
 
         // Multiple allowed types: use the type that matches the given value

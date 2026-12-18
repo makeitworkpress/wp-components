@@ -153,7 +153,7 @@ $key = 0;
                         <header class="entry-header">
                             <?php
                                 foreach ($molecule['post_properties']['header_atoms'] as $atom) {
-                                    MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                                    MakeitWorkPress\WP_Components\Build::nested($atom);
                                 }
                             ?>
                         </header>
@@ -163,7 +163,7 @@ $key = 0;
                         <div class="entry-content">
                             <?php
                                 foreach ($molecule['post_properties']['content_atoms'] as $atom) {
-                                    MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                                    MakeitWorkPress\WP_Components\Build::nested($atom);
                                 }
                             ?>
                         </div>
@@ -173,7 +173,7 @@ $key = 0;
                         <footer class="entry-footer">
                             <?php
                                 foreach ($molecule['post_properties']['footer_atoms'] as $atom) {
-                                    MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                                    MakeitWorkPress\WP_Components\Build::nested($atom);
                                 }
                             ?>
                         </footer>

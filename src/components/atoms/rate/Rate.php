@@ -24,7 +24,7 @@ class Rate extends Component
         "author" => ["type" => "string", "default" => ""],
         "author_type" => ["type" => "string", "default" => "http://schema.org/Person"],
         "count" => ["type" => ["integer", "string", "null"], "default" => null], // Defaults to the stored rating count of the post
-        "id" => ["type" => ["integer", "null"], "default" => null], // The id for the given post. Defaults to the current post
+        "id" => ["type" => ["integer", "string", "null"], "default" => null], // The id for the given post. Defaults to the current post
         "max" => ["type" => "integer", "default" => 5],
         "min" => ["type" => "integer", "default" => 0],
         "rate" => ["type" => "boolean", "default" => true], // Allows visitors to rate
@@ -35,7 +35,7 @@ class Rate extends Component
 
     protected function prepare_attributes(array $atom): array
     {
-        $atom["id"] = $atom["id"] ? $atom["id"] : get_the_ID();
+        $atom["id"] = is_numeric($atom["id"]) && $atom["id"] > 0 ? (int) $atom["id"] : get_the_ID();
 
         if ($atom["count"] === null) {
             $atom["count"] = get_post_meta($atom["id"], "components_rating_count", true);

@@ -25,13 +25,18 @@ class Image extends Component
         "enlarge" => ["type" => "boolean", "default" => false],
         "image" => ["type" => ["integer", "string"], "default" => ""], // An attachment id, image html or a meta key that holds an attachment id. Defaults to the featured image
         "link" => ["type" => "string", "default" => "", "url" => true], // A custom link from the image. Also accepts 'post' to load the permalink for the post
-        "post" => ["type" => ["integer", "null"], "default" => null], // The post to retrieve the featured image from
+        "post" => ["type" => ["integer", "string", "null"], "default" => null], // The post to retrieve the featured image from
         "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
         "size" => ["type" => "string", "default" => "large"],
     ];
 
     protected function prepare_attributes(array $atom): array
     {
+        // Only a post id (or a post object passed through PHP) is a valid post
+        if (isset($atom["post"]) && !is_object($atom["post"])) {
+            $atom["post"] = is_numeric($atom["post"]) && $atom["post"] > 0 ? (int) $atom["post"] : null;
+        }
+
         // Link to post
         if ($atom["link"] == "post") {
             $atom["link"] = is_numeric($atom["post"]) || is_object($atom["post"])
