@@ -44,7 +44,7 @@ defined("ABSPATH") or die("Go eat veggies!");
 
                 <?php
                     foreach ($molecule['atoms'] as $atom) {
-                        MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                        MakeitWorkPress\WP_Components\Build::nested($atom);
                     }
                 ?>
 

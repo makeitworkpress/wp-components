@@ -33,14 +33,14 @@ $tag = esc_attr($molecule['tag']);
                     // Molecules in column
                     if (isset($column['molecules']) && is_array($column['molecules'])) {
                         foreach ($column['molecules'] as $sub_molecule) {
-                            MakeitWorkPress\WP_Components\Build::molecule($sub_molecule['molecule'], $sub_molecule['properties'] ?? []);
+                            MakeitWorkPress\WP_Components\Build::nested($sub_molecule, 'molecule');
                         }
                     }
 
                     // Atoms in column
                     if (isset($column['atoms']) && is_array($column['atoms'])) {
                         foreach ($column['atoms'] as $atom) {
-                            MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                            MakeitWorkPress\WP_Components\Build::nested($atom);
                         }
                     }
                 ?>
@@ -54,12 +54,12 @@ $tag = esc_attr($molecule['tag']);
             <?php
                 // Displaying molecules
                 foreach ($molecule['molecules'] as $sub_molecule) {
-                    MakeitWorkPress\WP_Components\Build::molecule($sub_molecule['molecule'], $sub_molecule['properties'] ?? []);
+                    MakeitWorkPress\WP_Components\Build::nested($sub_molecule, 'molecule');
                 }
 
                 // Displaying atoms
                 foreach ($molecule['atoms'] as $atom) {
-                    MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                    MakeitWorkPress\WP_Components\Build::nested($atom);
                 }
             ?>
 

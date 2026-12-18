@@ -141,9 +141,41 @@ class Build
             );
         }
 
+        // Blocks (and the components nested within blocks) can only render components that are available as block.
+        // PHP-only components, such as callback and string, execute or output their properties as given.
+        if (self::is_sanitizing() && empty($class::$block)) {
+            return self::error(
+                sprintf(__("The %s component is not available in blocks.", WP_COMPONENTS_LANGUAGE), $component),
+                $render,
+            );
+        }
+
         $instance = new $class($type, $properties);
 
         return $instance->render($render);
+    }
+
+    /**
+     * Renders a nested atom or molecule, as defined in the properties of a molecule: ['atom' => 'name', 'properties' => []]
+     * or ['molecule' => 'name', 'properties' => []]. Items that are not formatted properly are skipped.
+     *
+     * @param mixed  $item The nested component
+     * @param string $type The type of the nested component, either atom or molecule
+     */
+    public static function nested($item, string $type = "atom"): void
+    {
+        if (!is_array($item) || !isset($item[$type]) || !is_string($item[$type]) || $item[$type] === "") {
+            self::error(sprintf(__("A nested %s is not properly formatted.", WP_COMPONENTS_LANGUAGE), $type));
+            return;
+        }
+
+        $properties = isset($item["properties"]) && is_array($item["properties"]) ? $item["properties"] : [];
+
+        if ($type === "molecule") {
+            self::molecule($item[$type], $properties);
+        } else {
+            self::atom($item[$type], $properties);
+        }
     }
 
     /**

@@ -54,7 +54,7 @@ if (!wp_script_is('tinyslider-js') && apply_filters('components_slider_script', 
                         <div class="molecule-slide-caption">
                             <?php
                                 foreach ($slide['atoms'] as $atom) {
-                                    MakeitWorkPress\WP_Components\Build::atom($atom['atom'], $atom['properties'] ?? []);
+                                    MakeitWorkPress\WP_Components\Build::nested($atom);
                                 }
                             ?>
                         </div>
