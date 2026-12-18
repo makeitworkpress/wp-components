@@ -44,9 +44,9 @@ class Boot
             "hover" => false, // Whether to load hover.css or not
             "js" => true, // Load standard js
             "language" => "wp-components", // The default language domain
-            "maps" => "", // The API key for Google Maps.
-            "scrollreveal" => true, // Loads the scrollreveal JS
-            "tinyslider" => true, // Loads the slider js and css
+            "maps" => "", // The API key for Google Maps. Maps using MapLibre (OpenStreetMap) don't need a key.
+            "scrollreveal" => true, // Loads the scrollreveal JS when components appear. Use 'always' to load it on every page, false to never load it.
+            "tinyslider" => true, // Loads the slider js and css when a slider is used. Use 'always' to load it on every page, false to never load it.
         ]);
 
         // Define Constants
@@ -115,16 +115,31 @@ class Boot
      */
     public function enqueue_scripts_styles(): void
     {
-        // Enqueue tinyslider CSS and JS
+        /**
+         * Tinyslider and ScrollReveal are registered and only enqueued when they are needed: by the slider molecule and
+         * by components with the appear property. With 'always', they are loaded on every page, as in version 1.
+         */
         if ($this->configurations["tinyslider"]) {
-            wp_enqueue_style("tinyslider-css", WP_COMPONENTS_ASSETS . "vendor/css/tinyslider.min.css");
-            wp_enqueue_script("tinyslider-js", WP_COMPONENTS_ASSETS . "vendor/js/tinyslider.min.js", [], null, true);
+            wp_register_style("tinyslider-css", WP_COMPONENTS_ASSETS . "vendor/css/tinyslider.min.css");
+            wp_register_script("tinyslider-js", WP_COMPONENTS_ASSETS . "vendor/js/tinyslider.min.js", [], null, true);
+
+            // Sliders in the content of the current post are known beforehand, so the styles are loaded in the head
+            if ($this->configurations["tinyslider"] === "always" || self::has_block_in_post("wpc/slider")) {
+                wp_enqueue_style("tinyslider-css");
+                wp_enqueue_script("tinyslider-js");
+            }
         }
 
-        // Enqueue scrollreveal JS
         if ($this->configurations["scrollreveal"]) {
-            wp_enqueue_script("scrollreveal-js", WP_COMPONENTS_ASSETS . "vendor/js/scrollreveal.min.js", [], null, true);
+            wp_register_script("scrollreveal-js", WP_COMPONENTS_ASSETS . "vendor/js/scrollreveal.min.js", [], null, true);
+
+            if ($this->configurations["scrollreveal"] === "always") {
+                wp_enqueue_script("scrollreveal-js");
+            }
         }
+
+        // MapLibre is used for maps of the maplibre (openstreetmap) type. The library itself is loaded as a module by the map script.
+        wp_register_style("maplibre-css", WP_COMPONENTS_ASSETS . "vendor/maplibre/maplibre-gl.css", [], WP_COMPONENTS_VERSION);
 
         $this->enqueue_styles();
 
@@ -149,8 +164,33 @@ class Boot
                 "restUrl" => esc_url_raw(rest_url()),
                 "debug" => defined("WP_DEBUG") && WP_DEBUG ? true : false,
                 "nonce" => wp_create_nonce("cucumber"),
+                // Libraries that are loaded by the scripts when needed
+                "vendor" => [
+                    "maplibre" => esc_url_raw(apply_filters("components_maplibre_url", WP_COMPONENTS_ASSETS . "vendor/maplibre/maplibre-gl.mjs")),
+                    "scrollreveal" => $this->configurations["scrollreveal"] && apply_filters("components_scrollreveal_script", true)
+                        ? esc_url_raw(WP_COMPONENTS_ASSETS . "vendor/js/scrollreveal.min.js")
+                        : "",
+                ],
             ]);
         }
+    }
+
+    /**
+     * Checks if the content of the current singular post contains a given block
+     *
+     * @param string $block The block name
+     *
+     * @return bool True if the post contains the block
+     */
+    private static function has_block_in_post(string $block): bool
+    {
+        if (!is_singular()) {
+            return false;
+        }
+
+        $post = get_post();
+
+        return $post instanceof \WP_Post && has_block($block, $post);
     }
 
     /**

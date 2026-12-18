@@ -2,6 +2,7 @@
  * Defines the custom posts scripts
  */
 import Component from "@scripts/types/component";
+import { InitScrollReveal } from "@scripts/helpers/modules";
 declare let sr: any;
 
 const Posts: Component = {
@@ -100,6 +101,8 @@ const Posts: Component = {
 
                     if( typeof sr !== 'undefined' ) {
                         sr.sync();
+                    } else {
+                        InitScrollReveal(); // Loads ScrollReveal if the new posts appear
                     }
 
                 });
@@ -184,6 +187,8 @@ const Posts: Component = {
                 // Sync our scroll-reveal from the global object
                 if( typeof sr !== "undefined" ) {
                     sr.sync();
+                } else {
+                    InitScrollReveal(); // Loads ScrollReveal if the new posts appear
                 }
 
                 // Because our dom is reconstructed, we need to setup pagination again for the given element

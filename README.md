@@ -47,11 +47,34 @@ $components = new MakeitWorkPress\WP_Components\Boot( ['css' => false, 'js' => f
 | `hover`        | `false`           | Loads hover.css (`wpc-hover-css`) |
 | `js`           | `true`            | Loads the component scripts (`wpc-js`) and localizes the `wpc` object |
 | `language`     | `'wp-components'` | Text domain, available as `WP_COMPONENTS_LANGUAGE` |
-| `maps`         | `''`              | Google Maps API key. Registers `google-maps-js` when set |
-| `scrollreveal` | `true`            | Loads ScrollReveal (`scrollreveal-js`) |
-| `tinyslider`   | `true`            | Loads tiny-slider (`tinyslider-js`, `tinyslider-css`) |
+| `maps`         | `''`              | Google Maps API key. Registers `google-maps-js` when set. Maps of the `maplibre` type don't need a key |
+| `scrollreveal` | `true`            | Loads ScrollReveal (`scrollreveal-js`) only on pages with components that use `appear`. `'always'` loads it on every page, `false` never |
+| `tinyslider`   | `true`            | Loads tiny-slider (`tinyslider-js`, `tinyslider-css`) only on pages with a slider. `'always'` loads it on every page, `false` never |
 
 Disabling `js` breaks interactive components such as the header, menu, modal, rate, search, share, slider and tabs.
+
+### Maps
+The map atom uses Google Maps by default. Set `type` to `maplibre` (or `openstreetmap`) to use [MapLibre GL JS](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) tiles based on OpenStreetMap data: open source, no API key, no registration and no cookies. The same properties work for both types:
+
+```php
+wpc_atom('map', [
+    'type'    => 'maplibre',          // google (default), maplibre, openstreetmap or osm
+    'center'  => ['lat' => '52.090736', 'lng' => '5.121420'],
+    'zoom'    => 12,                  // Google Maps zoom levels, converted for MapLibre
+    'fit'     => true,                // Fits the map to the markers
+    'cluster' => true,                // Clusters markers (maplibre). Or ['radius' => 50, 'max_zoom' => 14]
+    'styles'  => 'positron',          // maplibre: liberty (default), bright, positron, dark, fiord, a style url or style JSON
+    'markers' => [
+        ['lat' => '52.09', 'lng' => '5.12', 'title' => 'Office'],        // Default marker
+        ['address' => 'Domplein 1, Utrecht', 'icon' => 'https://example.com/marker.png'], // Custom marker
+    ],
+]);
+```
+
+* For Google Maps, `styles` is the Google styles JSON, as before. Google styles are ignored by MapLibre maps, which then use the `liberty` style.
+* MapLibre is self hosted in `public/vendor/maplibre` and only loaded on pages with a MapLibre map. Change its url with `components_maplibre_url`.
+* Markers with only an address are geocoded on the server with [Nominatim](https://nominatim.org) and cached for 30 days. Nominatim allows one request per second, so at most 5 new addresses are geocoded per page load (`components_map_geocode_limit`). For many addresses, add `lat` and `lng`, or use your own geocoder with `components_map_geocode`.
+* The map instance is available as `window[id].map` and, for MapLibre, the markers as `window[id].markers`.
 
 ### Rendering an atom
 To render an atom, use the Build class with the name of the atom, its properties and whether it should be echoed (default) or returned as a string.
@@ -129,7 +152,13 @@ When `blocks` is enabled, each component (except `callback` and `string`) is reg
 | `components_breadcrumbs` | `$crumbs` | The breadcrumb trail |
 | `components_ajax_search_posts_args` | `$args` | Query arguments for the ajax search |
 | `components_comment_script` | `bool` | Whether to enqueue `comment-reply` |
-| `components_maps_script` | `bool` | Whether to enqueue `google-maps-js` |
+| `components_maps_script` | `bool, $type` | Whether to enqueue `google-maps-js` (google) or `maplibre-css` (maplibre). `$type` is new in 2.0 |
+| `components_maplibre_url` | `$url` | Url of the MapLibre GL JS module (new in 2.0) |
+| `components_map_geocode` | `null, $address` | Return `['lat' => .., 'lng' => ..]` to geocode MapLibre markers with your own service (new in 2.0) |
+| `components_map_geocode_url` | `$url` | The Nominatim search url (new in 2.0) |
+| `components_map_geocode_limit` | `5` | Maximum number of uncached addresses geocoded per request (new in 2.0) |
+| `components_map_geocode_cache` | `30 * DAY_IN_SECONDS` | How long geocoded addresses are cached (new in 2.0) |
+| `components_scrollreveal_script` | `bool` | Whether to load ScrollReveal for components that appear (new in 2.0) |
 | `components_slider_script` | `bool` | Whether to enqueue `tinyslider-js` |
 | `components_block_allowed_attributes` | `$attributes` | HTML attributes allowed in the `attributes` property of blocks (new in 2.0) |
 | `components_block_query_args` | `$keys` | Query argument keys allowed in the `query_args` of the posts block (new in 2.0) |
@@ -158,7 +187,7 @@ When `blocks` is enabled, each component (except `callback` and `string`) is reg
 * Block properties are sanitized against the schema of the component. In addition, for blocks:
   * `attributes` only accepts `class`, `data`, `dir`, `download`, `href`, `id`, `itemid`, `itemprop`, `itemref`, `itemscope`, `itemtype`, `lang`, `rel`, `role`, `style`, `tabindex`, `target`, `title`, `aria-*` and `data-*`. Schema.org microdata keeps working.
   * The posts block can't pass a custom `query` and its `query_args` are restricted to published posts of public post types (maximum 100).
-  * The map block `id` must be a valid javascript variable name and `styles` must be JSON.
+  * The map block `id` must be a valid javascript variable name. For Google Maps, `styles` must be JSON. For MapLibre, `styles` must be a style name, http(s) url or style JSON object.
   * The comments block `template` must be a php file inside the theme, and the meta block only shows public meta of published posts.
 
 &nbsp;
@@ -188,6 +217,8 @@ The PHP API, helper functions, hooks, script handles and localized data are the 
 * Twitter is renamed to X in the share and social atoms: the key is now `x` and the share link points to x.com. The `twitter` key still works for `enabled`, `networks`, `urls`, `icons` and `titles`, and the `components-twitter` class is still added next to `components-x`. The Twitter icon is kept, as Font Awesome 5 has no X icon.
 * Pocket and StumbleUpon are removed from the share atom, because these services no longer exist.
 * Only the `public_rate` and `public_search` methods of the Ajax class are registered as ajax actions (`Ajax::ACTIONS`).
+* tiny-slider and ScrollReveal are only loaded on pages where they are used (the slider molecule, or components with `appear`). If your theme uses `tns()` or `ScrollReveal` in its own scripts, set `tinyslider` or `scrollreveal` to `'always'` in the configurations, or enqueue `tinyslider-js`, `tinyslider-css` or `scrollreveal-js` yourself. Elements with `components-*-appear` classes in custom markup still load ScrollReveal on demand.
+* The map atom supports open source maps with `'type' => 'maplibre'`. Google Maps stays the default. Markers with an address in Google Maps are now positioned correctly (geocoding results were not applied before).
 
 &nbsp;
 ## WP Components WIKI

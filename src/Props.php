@@ -269,6 +269,13 @@ class Props
             }
         }
 
+        // Components that appear on scroll need ScrollReveal, which is only loaded when needed
+        if (!empty($properties["appear"]) && apply_filters("components_scrollreveal_script", true) && function_exists("wp_script_is")) {
+            if (wp_script_is("scrollreveal-js", "registered") && !wp_script_is("scrollreveal-js")) {
+                wp_enqueue_script("scrollreveal-js");
+            }
+        }
+
         return $properties;
     }
 
