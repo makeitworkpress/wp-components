@@ -167,6 +167,7 @@ class Boot
                 // Libraries that are loaded by the scripts when needed
                 "vendor" => [
                     "maplibre" => esc_url_raw(apply_filters("components_maplibre_url", WP_COMPONENTS_ASSETS . "vendor/maplibre/maplibre-gl.mjs")),
+                    "markerclusterer" => esc_url_raw(apply_filters("components_markerclusterer_url", WP_COMPONENTS_ASSETS . "vendor/js/markerclusterer.min.mjs")),
                     "scrollreveal" => $this->configurations["scrollreveal"] && apply_filters("components_scrollreveal_script", true)
                         ? esc_url_raw(WP_COMPONENTS_ASSETS . "vendor/js/scrollreveal.min.js")
                         : "",

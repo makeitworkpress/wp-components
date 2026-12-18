@@ -109,13 +109,11 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             checked={fit}
             onChange={(value: boolean) => setAttributes({ fit: value })}
           />
-          {isMapLibre && (
-            <ToggleControl
-              label={__("Cluster Markers", "wp-components")}
-              checked={!!cluster}
-              onChange={(value: boolean) => setAttributes({ cluster: value })}
-            />
-          )}
+          <ToggleControl
+            label={__("Cluster Markers", "wp-components")}
+            checked={!!cluster}
+            onChange={(value: boolean) => setAttributes({ cluster: value })}
+          />
         </PanelBody>
 
         <BaseAttributesPanel

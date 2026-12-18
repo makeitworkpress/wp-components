@@ -10,6 +10,34 @@ const MAPLIBRE_STYLE_URL = 'https://tiles.openfreemap.org/styles/';
 const MAX_FIT_ZOOM = 15;
 
 let maplibreLoader: Promise<any> | null = null;
+let clustererLoader: Promise<any> | null = null;
+
+/**
+ * Loads the Google Maps MarkerClusterer, an ES module, only when a Google map uses clustering.
+ * If it is already available globally (window.markerClusterer, as loaded by the official script), that version is used.
+ */
+function loadMarkerClusterer(): Promise<any> {
+    if( typeof window.markerClusterer !== 'undefined' ) {
+        return Promise.resolve(window.markerClusterer);
+    }
+
+    const source = window.wpc?.vendor?.markerclusterer;
+
+    if( ! source ) {
+        return Promise.resolve(null);
+    }
+
+    if( ! clustererLoader ) {
+        clustererLoader = import(source).catch( (error: Error) => {
+            if( window.wpc?.debug ) {
+                console.warn('The marker clusterer could not be loaded', error);
+            }
+            return null;
+        });
+    }
+
+    return clustererLoader;
+}
 
 /**
  * Loads MapLibre GL JS, which is an ES module, only when a MapLibre map is displayed.
@@ -97,7 +125,7 @@ const CustomMap: Component = {
         window[id].map = mapInstance;
 
         if( attributes.markers ) {
-            this.setupMapMarkers(mapInstance, attributes.markers, attributes.fit, center);
+            this.setupMapMarkers(mapInstance, attributes.markers, attributes.fit, center, attributes.cluster, id);
         }
 
     },
@@ -109,12 +137,18 @@ const CustomMap: Component = {
      * @param markers The unformatted marker input
      * @param fit Whether the markers should fit inside the map canvas
      * @param center The map center
+     * @param cluster Whether markers are clustered, or the cluster options
+     * @param id The id of the map
      */
-    setupMapMarkers(map: any, markers: any, fit: any, center: any): void {
+    setupMapMarkers(map: any, markers: any, fit: any, center: any, cluster: any = false, id: string = ''): void {
         const bounds = new google.maps.LatLngBounds();
         const markerInstances: any = [];
+        const clustered = !!cluster && Array.isArray(markers) && markers.length > 1;
         let geocoder: any = null;
         let positioned = false;
+
+        // Clustered markers are added to the map by the clusterer, once it is loaded and the marker has a position
+        const clusterer = clustered ? this.createGoogleClusterer(map, typeof cluster === 'object' ? cluster : {}, id) : null;
 
         bounds.extend(center);
 
@@ -138,6 +172,10 @@ const CustomMap: Component = {
             marker.setPosition(position);
             bounds.extend(position);
             positioned = true;
+
+            if( clusterer ) {
+                clusterer.then( (instance: any) => instance ? instance.addMarker(marker) : marker.setMap(map) );
+            }
         };
 
         markers.forEach( (marker: any, index: number) => {
@@ -145,7 +183,7 @@ const CustomMap: Component = {
             markerInstances[index] = new google.maps.Marker({
                 draggable: false,
                 icon: typeof marker.icon !== 'undefined' ? marker.icon : '',
-                map,
+                map: clustered ? null : map,
                 title: typeof marker.title === 'string' ? marker.title : undefined
             });
 
@@ -170,6 +208,63 @@ const CustomMap: Component = {
         if( positioned ) {
             fitBounds();
         }
+    },
+
+    /**
+     * Creates a MarkerClusterer for a Google map, with clusters that look like those of MapLibre maps.
+     * Resolves to null if the clusterer can't be loaded, in which case markers are added to the map directly.
+     *
+     * @param map The map instance
+     * @param options The cluster options, such as radius and max_zoom
+     * @param id The id of the map
+     */
+    createGoogleClusterer(map: any, options: any, id: string): Promise<any> {
+        return loadMarkerClusterer().then( (library: any) => {
+            if( ! library?.MarkerClusterer ) {
+                return null;
+            }
+
+            const algorithm = library.SuperClusterAlgorithm ? new library.SuperClusterAlgorithm({
+                maxZoom: (parseInt(options.max_zoom) || 14) + 1, // Google Maps zoom levels are one higher than those of MapLibre
+                radius: parseInt(options.radius) || 50
+            }) : undefined;
+
+            const clusterer = new library.MarkerClusterer({
+                algorithm,
+                map,
+                renderer: {
+                    render: ({ count, position }: { count: number, position: any }) => {
+                        const size = count < 10 ? 36 : count < 100 ? 44 : 52;
+                        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+                            `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2 - 2}" fill="#3a7bd5" stroke="rgba(255,255,255,0.8)" stroke-width="3"/></svg>`;
+
+                        return new google.maps.Marker({
+                            icon: {
+                                anchor: new google.maps.Point(size / 2, size / 2),
+                                scaledSize: new google.maps.Size(size, size),
+                                url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg)
+                            },
+                            label: { text: String(count), color: '#fff', fontSize: '14px', fontWeight: 'bold' },
+                            position,
+                            title: String(count),
+                            zIndex: Number(google.maps.Marker.MAX_ZINDEX) + count
+                        });
+                    }
+                }
+            });
+
+            if( id && window[id] ) {
+                window[id].clusterer = clusterer;
+            }
+
+            return clusterer;
+        }).catch( (error: Error) => {
+            // Without a clusterer, markers are added to the map directly
+            if( window.wpc?.debug ) {
+                console.warn('The markers could not be clustered', error);
+            }
+            return null;
+        });
     },
 
     /**
