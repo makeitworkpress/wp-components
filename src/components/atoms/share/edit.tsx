@@ -84,7 +84,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/share" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/share" attributes={attributes} />
     </BlockWrapper>
   );
 }

@@ -121,6 +121,16 @@ Each component has its own properties and a set of common properties, such as `a
 * The `attributes` property contains the HTML attributes of the main element. `class`, `itemprop`, `itemscope`, `itemtype`, `id` and `data` are supported. Data attributes are passed as `['data' => ['id' => 'value']]`.
 * Properties passed through PHP are **not sanitized**. They are treated as developer input, just like in version 1. Escape any user input you pass yourself.
 
+### Context-dependent components
+Some components display data of the current page, post or query:
+
+* **Posts:** set `inherit` to `true` to show the posts of the current (main) query, such as the posts of an archive or search results, as with `'query' => $wp_query` in PHP. `query` and `query_args` are then ignored. Block previews in the editor show the latest posts instead.
+* **Pagination of custom queries:** a posts molecule with its own query on a page that is not singular (an archive, search, the blog or the front page) paginates with the `wpc_page` query argument (`?wpc_page=2`), because WordPress returns a 404 for `/page/2/` if the main query has fewer pages. Singular pages and inherited queries keep using `/page/2/`.
+* **Description:** if `description` is empty, the description of the current archive (category, tag, term, author or post type) is shown, except within loops of posts. Disable this with `'archive' => false`.
+* **Archive title:** shows a title per archive type, keyed by the `is_{type}` conditional in `types`. The `not_found` key is used for 404 pages.
+* **Author and date blocks:** only render on singular pages, within loops of posts (the posts molecule, the main loop or the core Query Loop block) and in block editor previews. This only applies to blocks; `wpc_atom('author')` and `wpc_atom('date')` always render.
+* **Content:** a content component that is placed inside the content it renders (such as a content block in a post) is skipped, instead of rendering itself endlessly.
+
 ### Helper functions
 
 | Function | Description |

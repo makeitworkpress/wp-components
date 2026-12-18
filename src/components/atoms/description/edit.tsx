@@ -13,6 +13,7 @@ const { InspectorControls, RichText } = wp.blockEditor;
 const { PanelBody, SelectControl, ToggleControl } = wp.components;
 
 interface DescriptionAttributes extends Partial<BaseAttributes> {
+  archive: boolean;
   description: string;
   schema: boolean;
   tag: string;
@@ -24,7 +25,7 @@ interface EditProps {
 }
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { description, schema, tag } = attributes;
+  const { archive, description, schema, tag } = attributes;
 
   return (
     <BlockWrapper className="atom-description">
@@ -44,6 +45,15 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             onChange={(value: string) => setAttributes({ tag: value })}
           />
           <ToggleControl
+            label={__("Use Archive Description", "wp-components")}
+            checked={archive}
+            onChange={(value: boolean) => setAttributes({ archive: value })}
+            help={__(
+              "If no description is entered, the description of the current archive (such as a category or author) is shown on archive pages.",
+              "wp-components",
+            )}
+          />
+          <ToggleControl
             label={__("Enable Schema Markup", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
@@ -60,7 +70,11 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         tagName={tag || "p"}
         value={description}
         onChange={(value: string) => setAttributes({ description: value })}
-        placeholder={__("Enter description...", "wp-components")}
+        placeholder={
+          archive
+            ? __("Enter a description, or leave empty to show the archive description...", "wp-components")
+            : __("Enter description...", "wp-components")
+        }
       />
     </BlockWrapper>
   );

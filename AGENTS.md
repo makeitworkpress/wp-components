@@ -52,6 +52,7 @@ build.mjs         esbuild + less build
 
 ### Component class conventions
 * `public static $block` – block metadata. Leave it out for PHP-only components (`callback`, `string`).
+* `public static $requires_post = true` – for blocks that display data of the current post (`author`, `date`). These blocks only render with a post context: singular pages, `Build::in_loop()` (which includes the post template of the query loop block, tracked in `Blocks`) or editor previews. The `postId` block context is not reliable for this, because WordPress also sets it from the global post outside loops.
 * `public static $atts` – JSON-schema-like property definition, used for defaults, block attributes and sanitization. Each key needs a `type` and a `default`. Multiple types are allowed (`["string", "boolean"]`).
 * Internal schema keys, stripped before `register_block_type()` by `Props::clean_schema()`:
   * `"url" => true` – sanitized with `esc_url_raw` (keeps `''` and the special value `'post'`).
@@ -63,6 +64,7 @@ build.mjs         esbuild + less build
 * Use `WP_COMPONENTS_LANGUAGE` as text domain.
 
 ### Templates
+* Loops of posts rendered by components call `Build::set_loop(true)` before and `Build::set_loop(false)` after the loop, and restore the global `$post` afterwards. `Build::in_loop()` is true within these loops and the main WordPress loop.
 * Start with `defined("ABSPATH") or die(...)` and `if (!$atom[...]) return;` checks.
 * `echo $attributes` is already escaped. Escape everything else on output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`). Props from PHP are not sanitized.
 * Keep the 1.x markup and class names (`atom-{name}`, `molecule-{name}`, `components-*`). Themes style against them.

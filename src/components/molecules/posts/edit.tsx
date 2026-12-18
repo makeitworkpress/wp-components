@@ -20,6 +20,7 @@ interface PostsAttributes extends Partial<BaseAttributes> {
   filter: boolean | Record<string, any>;
   grid_gap: string;
   infinite: boolean;
+  inherit: boolean;
   none: string;
   pagination: object;
   post_properties: object;
@@ -36,7 +37,7 @@ interface EditProps {
 }
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { ajax, grid_gap, infinite, none, schema, view } = attributes;
+  const { ajax, grid_gap, infinite, inherit, none, schema, view } = attributes;
 
   return (
     <BlockWrapper>
@@ -45,6 +46,15 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
           title={__("Posts Settings", "wp-components")}
           initialOpen={true}
         >
+          <ToggleControl
+            label={__("Inherit Query", "wp-components")}
+            checked={inherit}
+            onChange={(value: boolean) => setAttributes({ inherit: value })}
+            help={__(
+              "Shows the posts of the current page, such as the posts of an archive or search results. The preview shows the latest posts.",
+              "wp-components",
+            )}
+          />
           <SelectControl
             label={__("View", "wp-components")}
             value={view}
@@ -107,7 +117,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/posts" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/posts" attributes={attributes} />
     </BlockWrapper>
   );
 }

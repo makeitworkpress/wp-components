@@ -19,6 +19,8 @@ class Date extends Component
         "keywords" => ["date", "time", "published"],
     ];
 
+    public static $requires_post = true;
+
     public static $atts = [
         "date" => ["type" => "string", "default" => ""], // Defaults to the date of the current post
         "icon" => ["type" => "string", "default" => ""],

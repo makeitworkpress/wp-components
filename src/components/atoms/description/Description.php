@@ -13,14 +13,15 @@ class Description extends Component
     public static $block = [
         "name" => "wpc/description",
         "title" => "Description",
-        "description" => "Displays a description or subtitle.",
+        "description" => "Displays a description or subtitle, or the description of the current archive.",
         "category" => "wpc-atoms",
         "icon" => "editor-paragraph",
         "keywords" => ["description", "subtitle", "text"],
     ];
 
     public static $atts = [
-        "description" => ["type" => "string", "default" => "", "rich" => true],
+        "archive" => ["type" => "boolean", "default" => true], // Uses the description of the current archive if no description is set
+        "description" => ["type" => "string", "default" => "", "rich" => true], // Defaults to the description of the current archive, such as a category or author
         "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
         "tag" => ["type" => "string", "default" => "p", "enum" => ["p", "span", "div"]],
     ];

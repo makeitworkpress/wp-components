@@ -1,9 +1,20 @@
 <?php
 defined("ABSPATH") or die("Go eat veggies!");
 
-// Query vars for pagination
-if (get_query_var('paged') && !isset($molecule['query_args']['paged'])) {
-    $molecule['query_args']['paged'] = get_query_var('paged');
+/**
+ * Custom queries on pages that are not singular (such as archives, the blog and the front page) are paginated with a query argument.
+ * WordPress returns a 404 for /page/{n}/ if the main query of an archive has less pages than the custom query.
+ */
+$query_paging = !$molecule['query'] && (!is_singular() || is_front_page()) && !wp_doing_ajax() && !MakeitWorkPress\WP_Components\Build::is_rest_request();
+$paged = $query_paging && isset($_GET['wpc_page']) ? absint($_GET['wpc_page']) : 0;
+
+// Query vars for pagination, also supporting /page/{n}/ for existing links
+if (!$paged) {
+    $paged = absint(get_query_var('paged'));
+}
+
+if ($paged && !isset($molecule['query_args']['paged'])) {
+    $molecule['query_args']['paged'] = $paged;
 }
 
 // Get our posts
@@ -19,6 +30,10 @@ if ($molecule['pagination'] === true) {
 // Set the query for pagination
 if (is_array($molecule['pagination']) && $molecule['pagination'] && !isset($molecule['pagination']['query'])) {
     $molecule['pagination']['query'] = $molecule['query'];
+
+    if ($query_paging && !isset($molecule['pagination']['base'])) {
+        $molecule['pagination']['base'] = add_query_arg('wpc_page', '%#%', get_pagenum_link(1, false));
+    }
 }
 
 // Output arguments for filter
@@ -77,6 +92,12 @@ $key = 0;
     ?>
 
     <div class="molecule-posts-wrapper <?php echo esc_attr($wrapper_class); ?>">
+
+        <?php
+            // The current post is restored after the loop, so components after the posts (or an outer loop) keep their post
+            $original_post = isset($GLOBALS['post']) ? $GLOBALS['post'] : null;
+            MakeitWorkPress\WP_Components\Build::set_loop(true);
+        ?>
 
         <?php if ($molecule['query']->posts) { ?>
 
@@ -194,7 +215,19 @@ $key = 0;
             MakeitWorkPress\WP_Components\Build::atom('pagination', $molecule['pagination']);
         }
 
+        MakeitWorkPress\WP_Components\Build::set_loop(false);
+
+        // An inherited main query should be usable again by the rest of the template
+        $molecule['query']->rewind_posts();
+        $molecule['query']->in_the_loop = false;
+
         wp_reset_query();
+
+        if ($original_post instanceof WP_Post) {
+            $GLOBALS['post'] = $original_post;
+            setup_postdata($original_post);
+        }
+
         do_action('components_posts_after', $molecule);
     ?>
 

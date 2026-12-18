@@ -47,6 +47,42 @@ class Blocks
     {
         add_action("init", [$this, "register_blocks"]);
         add_filter("block_categories_all", [$this, "register_categories"]);
+
+        // The post template of the query loop block renders a loop of posts
+        add_filter("pre_render_block", [$this, "start_post_template_loop"], PHP_INT_MAX, 2);
+        add_filter("render_block_core/post-template", [$this, "end_post_template_loop"], PHP_INT_MIN);
+    }
+
+    /**
+     * Marks the start of the loop of the post template block (the inner part of the query loop block)
+     *
+     * @param string|null $pre_render   The pre-rendered content, null if the block is rendered as usual
+     * @param array       $parsed_block The block that is rendered
+     *
+     * @return string|null The unchanged pre-rendered content
+     */
+    public function start_post_template_loop($pre_render, $parsed_block)
+    {
+        // This filter runs last, so the block is only rendered (and the loop ended) if nothing has pre-rendered it
+        if ($pre_render === null && is_array($parsed_block) && ($parsed_block["blockName"] ?? "") === "core/post-template") {
+            Build::set_loop(true);
+        }
+
+        return $pre_render;
+    }
+
+    /**
+     * Marks the end of the loop of the post template block
+     *
+     * @param string $content The rendered block
+     *
+     * @return string The unchanged rendered block
+     */
+    public function end_post_template_loop($content)
+    {
+        Build::set_loop(false);
+
+        return $content;
     }
 
     /**
@@ -127,10 +163,26 @@ class Blocks
         $settings["api_version"] = $settings["api_version"] ?? 3;
         $settings["title"] = __($settings["title"] ?? $component, WP_COMPONENTS_LANGUAGE);
         $settings["description"] = __($settings["description"] ?? "", WP_COMPONENTS_LANGUAGE);
-        $settings["render_callback"] = function ($attributes) use ($component, $type) {
+        $settings["render_callback"] = function ($attributes) use ($class, $component, $type) {
+            if ($class::$requires_post && !self::has_post_context()) {
+                return "";
+            }
+
             return Build::render_block($component, $type, is_array($attributes) ? $attributes : []);
         };
 
         register_block_type($settings["name"], apply_filters("components_block_settings", $settings, $component, $type));
+    }
+
+    /**
+     * Whether a block that displays post data has a post to display: on singular pages, within loops of posts
+     * (including the query loop block) and in the previews of the block editor.
+     *
+     * @return bool
+     */
+    private static function has_post_context(): bool
+    {
+        // The postId block context can't be used, because WordPress also sets it for blocks outside loops (from the global post)
+        return is_singular() || Build::in_loop() || Build::is_rest_request();
     }
 }

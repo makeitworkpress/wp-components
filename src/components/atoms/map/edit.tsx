@@ -122,7 +122,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/map" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/map" attributes={attributes} />
     </BlockWrapper>
   );
 }

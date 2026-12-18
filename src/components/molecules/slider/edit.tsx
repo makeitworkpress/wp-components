@@ -126,7 +126,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/slider" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/slider" attributes={attributes} />
     </BlockWrapper>
   );
 }

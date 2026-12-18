@@ -19,6 +19,14 @@ class Content extends Component
         "keywords" => ["content", "text", "excerpt", "post"],
     ];
 
+    /**
+     * The ids of the posts whose content is currently being rendered. Prevents endless recursion when
+     * the content block is placed inside the content it renders.
+     *
+     * @var array<int, bool>
+     */
+    public static $rendering = [];
+
     public static $atts = [
         "content" => ["type" => "string", "default" => "", "rich" => true], // Allows developers to set their own string of content
         "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not

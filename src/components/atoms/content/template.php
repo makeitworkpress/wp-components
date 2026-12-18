@@ -13,6 +13,10 @@ if (!$content) {
             $post = get_post($post);
         }
 
+        if (!$post instanceof WP_Post) {
+            return;
+        }
+
         if (strpos($post->post_content, '<!--more-->') >= 1) {
             global $more;
             $more = 0;
@@ -21,7 +25,21 @@ if (!$content) {
             $content = wpautop(get_the_excerpt($post));
         }
     } elseif ($atom["type"] == "content") {
-        $content = apply_filters('the_content', get_the_content());
+        $rendering = &MakeitWorkPress\WP_Components\Components\Atoms\Content::$rendering;
+        $post_id = (int) get_the_ID();
+
+        // The content is already being rendered higher up, for example if this block is placed in the content itself
+        if (isset($rendering[$post_id])) {
+            return;
+        }
+
+        $rendering[$post_id] = true;
+
+        try {
+            $content = apply_filters('the_content', get_the_content());
+        } finally {
+            unset($rendering[$post_id]);
+        }
     }
 }
 

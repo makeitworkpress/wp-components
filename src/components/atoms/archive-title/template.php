@@ -11,7 +11,7 @@ $archive_title = "";
 
 // Loop through our types and see which title matches the current archive
 foreach ($atom["types"] as $type => $title) {
-    $condition = "is_" . $type;
+    $condition = $type === "not_found" ? "is_404" : "is_" . $type;
 
     if (function_exists($condition) && $condition()) {
         if ($type == "author") {

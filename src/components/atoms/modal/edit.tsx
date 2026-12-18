@@ -48,7 +48,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/modal" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/modal" attributes={attributes} />
     </BlockWrapper>
   );
 }
