@@ -41,6 +41,13 @@ class Build
     private static $sanitize_depth = 0;
 
     /**
+     * The depth of the post loops rendered by components
+     *
+     * @var int
+     */
+    private static $loop_depth = 0;
+
+    /**
      * Resolves the component class name from a component folder name.
      *
      * @param string $component The folder name (e.g. "button", "archive-title")
@@ -211,6 +218,40 @@ class Build
     public static function is_sanitizing(): bool
     {
         return self::$sanitize_depth > 0;
+    }
+
+    /**
+     * Whether the current request is a REST API request, such as the block editor previews
+     *
+     * @return bool
+     */
+    public static function is_rest_request(): bool
+    {
+        if (function_exists("wp_is_serving_rest_request")) {
+            return wp_is_serving_rest_request();
+        }
+
+        return defined("REST_REQUEST") && REST_REQUEST;
+    }
+
+    /**
+     * Whether components are rendered inside a loop of posts: the main WordPress loop or the loop of the posts molecule
+     *
+     * @return bool
+     */
+    public static function in_loop(): bool
+    {
+        return (function_exists("in_the_loop") && in_the_loop()) || self::$loop_depth > 0;
+    }
+
+    /**
+     * Marks the start or end of a loop of posts that is rendered by a component, such as the posts molecule
+     *
+     * @param bool $start True when the loop starts, false when it ends
+     */
+    public static function set_loop(bool $start): void
+    {
+        self::$loop_depth = max(0, self::$loop_depth + ($start ? 1 : -1));
     }
 
     /**

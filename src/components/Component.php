@@ -27,6 +27,13 @@ abstract class Component
     public static $block = [];
 
     /**
+     * Whether the block displays data of the current post, and is only rendered within singular pages or loops of posts.
+     * Only applies to blocks; components rendered with the PHP API always render.
+     * @access public
+     */
+    public static $requires_post = false;
+
+    /**
      * Contains the component-specific attributes, defined in child classes.
      * Uses the register_block_type attributes format: ['key' => ['type' => 'string', 'default' => '']].
      * Additional (internal) schema keys, stripped before block registration:

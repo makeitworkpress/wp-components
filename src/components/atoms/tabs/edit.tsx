@@ -64,7 +64,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/tabs" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/tabs" attributes={attributes} />
     </BlockWrapper>
   );
 }

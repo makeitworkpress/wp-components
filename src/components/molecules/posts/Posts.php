@@ -26,6 +26,7 @@ class Posts extends Component
         "filter" => ["type" => ["boolean", "object"], "default" => false], // Adds a terms filter. Accepts the properties for the terms atom
         "grid_gap" => ["type" => "string", "default" => "default"], // The gap between posts
         "infinite" => ["type" => "boolean", "default" => false], // To allow infinite scroll
+        "inherit" => ["type" => "boolean", "default" => false], // Uses the current (main) query, such as the posts of an archive or search. Overrides query and query_args
         "none" => ["type" => "string", "default" => ""], // The text if no posts are found
         "pagination" => ["type" => ["object", "boolean"], "default" => ["type" => "numbers"]], // Properties for the pagination atom, or false to disable
         "post_properties" => ["type" => "object", "default" => []], // Properties for each post. See runtime_defaults
@@ -105,6 +106,12 @@ class Posts extends Component
         if (Build::is_sanitizing()) {
             $molecule["query"] = null;
             $molecule["query_args"] = self::sanitize_block_query_args(is_array($molecule["query_args"]) ? $molecule["query_args"] : []);
+        }
+
+        // Uses the current query. Previews in the block editor have no meaningful main query, so those fall back to the query arguments
+        if ($molecule["inherit"] && !Build::is_rest_request()) {
+            global $wp_query;
+            $molecule["query"] = $wp_query;
         }
 
         return $molecule;

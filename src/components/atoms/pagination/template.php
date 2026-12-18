@@ -13,9 +13,9 @@ if ($atom["type"] == "numbers" && !$pagination && is_object($atom["query"])) {
     $query = $atom["query"];
 
     $pagination = paginate_links([
-        "base" => str_replace(999999999, "%#%", get_pagenum_link(999999999)),
+        "base" => $atom["base"] ? $atom["base"] : str_replace(999999999, "%#%", get_pagenum_link(999999999)),
         "current" => !empty($query->query_vars["paged"]) ? $query->query_vars["paged"] : max(1, get_query_var("paged")),
-        "format" => $atom["format"],
+        "format" => $atom["base"] ? "" : $atom["format"],
         "mid_size" => $atom["size"],
         "next_text" => $atom["next"],
         "prev_text" => $atom["prev"],

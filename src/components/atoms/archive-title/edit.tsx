@@ -46,7 +46,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/archive-title" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/archive-title" attributes={attributes} />
     </BlockWrapper>
   );
 }

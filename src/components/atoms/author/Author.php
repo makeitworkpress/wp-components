@@ -19,6 +19,8 @@ class Author extends Component
         "keywords" => ["author", "user", "bio", "avatar"],
     ];
 
+    public static $requires_post = true;
+
     public static $atts = [
         "avatar" => ["type" => "string", "default" => ""], // The avatar html. Defaults to the avatar of the post author
         "description" => ["type" => "string", "default" => "", "rich" => true],

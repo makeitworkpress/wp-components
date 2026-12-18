@@ -59,7 +59,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender block="wpc/date" attributes={attributes} />
+      <ServerSideRender httpMethod="POST" block="wpc/date" attributes={attributes} />
     </BlockWrapper>
   );
 }

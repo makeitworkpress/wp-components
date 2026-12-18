@@ -2,6 +2,14 @@
 /**
  * Description component template
  */
+// Falls back to the description of the current archive (such as a category, tag, term, author or post type), but not within loops of posts
+if (!$atom["description"] && $atom["archive"] && is_archive() && !MakeitWorkPress\WP_Components\Build::in_loop()) {
+    $atom["description"] = get_the_archive_description();
+
+    // Archive descriptions are formatted with paragraphs, which can not be nested within a paragraph or span
+    $atom["tag"] = "div";
+}
+
 if (!$atom["description"]) {
     return;
 }

@@ -34,8 +34,8 @@ class Pagination extends Component
     {
         global $wp_query;
 
-        // The query to paginate, not available as block attribute
-        return ["query" => $wp_query];
+        // The query to paginate and an optional base url for the links (with %#% for the page number), not available as block attributes
+        return ["base" => "", "query" => $wp_query];
     }
 
     protected function prepare_attributes(array $atom): array
