@@ -62,7 +62,7 @@ wpc_atom('map', [
     'center'  => ['lat' => '52.090736', 'lng' => '5.121420'],
     'zoom'    => 12,                  // Google Maps zoom levels, converted for MapLibre
     'fit'     => true,                // Fits the map to the markers
-    'cluster' => true,                // Clusters markers (maplibre). Or ['radius' => 50, 'max_zoom' => 14]
+    'cluster' => true,                // Clusters markers. Or ['radius' => 50, 'max_zoom' => 14] (max_zoom in MapLibre zoom levels)
     'styles'  => 'positron',          // maplibre: liberty (default), bright, positron, dark, fiord, a style url or style JSON
     'markers' => [
         ['lat' => '52.09', 'lng' => '5.12', 'title' => 'Office'],        // Default marker
@@ -73,6 +73,7 @@ wpc_atom('map', [
 
 * For Google Maps, `styles` is the Google styles JSON, as before. Google styles are ignored by MapLibre maps, which then use the `liberty` style.
 * MapLibre is self hosted in `public/vendor/maplibre` and only loaded on pages with a MapLibre map. Change its url with `components_maplibre_url`.
+* Google Maps markers are clustered with the official [MarkerClusterer](https://github.com/googlemaps/js-markerclusterer), which is self hosted in `public/vendor/js` and only loaded for Google maps with `cluster`. Change its url with `components_markerclusterer_url`. The clusterer is available as `window[id].clusterer`.
 * Markers with only an address are geocoded on the server with [Nominatim](https://nominatim.org) and cached for 30 days. Nominatim allows one request per second, so at most 5 new addresses are geocoded per page load (`components_map_geocode_limit`). For many addresses, add `lat` and `lng`, or use your own geocoder with `components_map_geocode`.
 * The map instance is available as `window[id].map` and, for MapLibre, the markers as `window[id].markers`.
 
@@ -154,6 +155,7 @@ When `blocks` is enabled, each component (except `callback` and `string`) is reg
 | `components_comment_script` | `bool` | Whether to enqueue `comment-reply` |
 | `components_maps_script` | `bool, $type` | Whether to enqueue `google-maps-js` (google) or `maplibre-css` (maplibre). `$type` is new in 2.0 |
 | `components_maplibre_url` | `$url` | Url of the MapLibre GL JS module (new in 2.0) |
+| `components_markerclusterer_url` | `$url` | Url of the Google Maps MarkerClusterer module (new in 2.0) |
 | `components_map_geocode` | `null, $address` | Return `['lat' => .., 'lng' => ..]` to geocode MapLibre markers with your own service (new in 2.0) |
 | `components_map_geocode_url` | `$url` | The Nominatim search url (new in 2.0) |
 | `components_map_geocode_limit` | `5` | Maximum number of uncached addresses geocoded per request (new in 2.0) |

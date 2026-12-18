@@ -43,7 +43,7 @@ class Map extends Component
 
     public static $atts = [
         "center" => ["type" => "object", "default" => ["lat" => "52.090736", "lng" => "5.121420"]],
-        "cluster" => ["type" => ["boolean", "object"], "default" => false], // Clusters markers (maplibre). Accepts true or ['radius' => 50, 'max_zoom' => 14]
+        "cluster" => ["type" => ["boolean", "object"], "default" => false], // Clusters markers. Accepts true or ['radius' => 50, 'max_zoom' => 14]
         "fit" => ["type" => "boolean", "default" => true], // Fits the map to the markers
         "id" => ["type" => "string", "default" => "wpcDefaultMap"], // The global javascript variable to which map configurations are saved
         "markers" => ["type" => "array", "default" => []], // Use ['lat' => $lat, 'lng' => $lng, 'icon' => 'icon.png'] or ['address' => $address, 'icon' => 'icon.png']. Optionally with a 'title'.

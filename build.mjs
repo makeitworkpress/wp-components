@@ -104,6 +104,21 @@ if (fs.existsSync(maplibreDir)) {
   console.log("✓ MapLibre GL JS copied to public/vendor/maplibre");
 }
 
+/**
+ * Bundles the Google Maps MarkerClusterer (with its dependencies) to an ES module in public/vendor/js.
+ * The map script imports it only when a Google map uses clustering.
+ */
+await esbuild.build({
+  entryPoints: { "markerclusterer.min": "node_modules/@googlemaps/markerclusterer/dist/index.esm.mjs" },
+  bundle: true,
+  format: "esm",
+  minify: true,
+  legalComments: "inline",
+  outdir: "public/vendor/js",
+  outExtension: { ".js": ".mjs" },
+});
+console.log("✓ MarkerClusterer bundled to public/vendor/js");
+
 if (isWatch) {
   await ctx.watch();
   console.log("Watching for changes...");
