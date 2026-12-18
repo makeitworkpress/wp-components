@@ -18,9 +18,10 @@ add_action('wp_footer', function() use ($molecule) {
     echo '<script type="text/javascript">window[' . wp_json_encode('slider' . $molecule['attributes']['data']['id'], $flags) . '] = ' . wp_json_encode($molecule['options'], $flags) . ';</script>';
 });
 
-// Enqueue slider script
+// Enqueue the slider script and styles, which are only loaded when a slider is used. Styles enqueued here are printed in the footer.
 if (!wp_script_is('tinyslider-js') && apply_filters('components_slider_script', true)) {
     wp_enqueue_script('tinyslider-js');
+    wp_enqueue_style('tinyslider-css');
 }
 ?>
 

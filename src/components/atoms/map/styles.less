@@ -6,3 +6,33 @@
 .components-maps-canvas {
     height: 400px;
 }
+
+// Custom marker icons and clusters of MapLibre maps
+.components-maps-marker {
+    display: block;
+    max-width: none;
+    cursor: pointer;
+}
+
+.components-maps-cluster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 3px solid rgba(255, 255, 255, 0.8);
+    border-radius: 18px;
+    background: #3a7bd5;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: #2c5fa8;
+    }
+}

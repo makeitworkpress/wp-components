@@ -74,7 +74,9 @@ Don't rename, remove or change the meaning of the following without a major vers
 * Functions: `wpc_atom()`, `wpc_molecule()`, `wpc_attributes()` (returns a string), `wpc_multi_parse()`.
 * `Boot` configuration keys (`animate`, `css`, `fontawesome`, `hover`, `js`, `language`, `maps`, `scrollreveal`, `tinyslider`; new: `blocks`).
 * Constants: `WP_COMPONENTS_ASSETS`, `WP_COMPONENTS_PATH`, `WP_COMPONENTS_LANGUAGE` (new: `WP_COMPONENTS_VERSION`). They are only defined when not defined yet, so themes can override them.
-* Handles: `wpc-js`, `wpc-css`, `tinyslider-js`, `tinyslider-css`, `scrollreveal-js`, `google-maps-js`, `wpc-font-awesome`, `wpc-animate-css`, `wpc-hover-css`. Localized object `wpc` with `ajaxUrl`, `restUrl`, `debug`, `nonce`.
+* Handles: `wpc-js`, `wpc-css`, `tinyslider-js`, `tinyslider-css`, `scrollreveal-js`, `google-maps-js`, `wpc-font-awesome`, `wpc-animate-css`, `wpc-hover-css` (new: `maplibre-css`). Localized object `wpc` with `ajaxUrl`, `restUrl`, `debug`, `nonce` (new: `vendor` with the urls of libraries loaded on demand).
+* tiny-slider, ScrollReveal and MapLibre are only loaded where they are used. Keep it that way: register in `Boot`, enqueue from the template or `Props`, and keep `'always'` working for `tinyslider` and `scrollreveal`.
+* Map `type` defaults to `google`. MapLibre (`public/vendor/maplibre`, copied by `build.mjs` from `node_modules/maplibre-gl`) is an ES module imported by the map script; its worker is loaded relative to the module, so keep both files side by side.
 * Ajax actions `public_rate`, `public_search`, nonce action `cucumber`, meta keys `components_rating`, `components_rating_count`.
 * All filters and actions listed in README "Hooks", including their arguments.
 * Property names, their defaults and the legacy camelCase names. Deprecated `post-header` / `post-footer` molecules.

@@ -88,6 +88,9 @@ const Search: Component = {
                             InitScrollReveal();
                         }
                         sr.sync();
+                    } else {
+                        // Loads ScrollReveal if the results appear and it was not loaded yet
+                        InitScrollReveal();
                     }
                 }
 

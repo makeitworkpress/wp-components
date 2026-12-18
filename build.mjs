@@ -89,6 +89,21 @@ const ctx = await esbuild.context({
   ],
 });
 
+/**
+ * Copies MapLibre GL JS to public/vendor/maplibre. It is an ES module that loads its worker relative to its own url,
+ * so the module and worker are kept side by side. The map script imports it only when a MapLibre map is displayed.
+ */
+const maplibreDir = path.resolve(__dirname, "node_modules/maplibre-gl/dist");
+const maplibreTarget = path.resolve(__dirname, "public/vendor/maplibre");
+if (fs.existsSync(maplibreDir)) {
+  fs.mkdirSync(maplibreTarget, { recursive: true });
+  for (const file of ["maplibre-gl.mjs", "maplibre-gl-worker.mjs", "maplibre-gl.css"]) {
+    fs.copyFileSync(path.join(maplibreDir, file), path.join(maplibreTarget, file));
+  }
+  fs.copyFileSync(path.resolve(__dirname, "node_modules/maplibre-gl/LICENSE.txt"), path.join(maplibreTarget, "LICENSE.txt"));
+  console.log("✓ MapLibre GL JS copied to public/vendor/maplibre");
+}
+
 if (isWatch) {
   await ctx.watch();
   console.log("Watching for changes...");

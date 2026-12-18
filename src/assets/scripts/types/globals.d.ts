@@ -3,7 +3,8 @@
  */
 declare global {
   interface Window {
-    wpc: { ajaxUrl: string; restUrl: string; debug: boolean; nonce: string };
+    wpc: { ajaxUrl: string; restUrl: string; debug: boolean; nonce: string; vendor?: { maplibre?: string; scrollreveal?: string } };
+    maplibregl: any;
     google: any;
     tns: any;
     [key: string]: any;
