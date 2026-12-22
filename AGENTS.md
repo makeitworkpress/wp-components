@@ -62,6 +62,7 @@ build.mjs         esbuild + less build
 * `protected static function runtime_defaults(): array` – defaults that need WordPress at runtime (translations, `get_the_ID()`, `$wp_query`). They only apply when the key is missing, as in 1.x.
 * `protected static $merge_deep = false` – for components that used `wp_parse_args` in 1.x. Changing this changes how nested arrays merge, so don't.
 * `default_attributes($props, $attributes, $enabled)` – set HTML attributes only if not given, and remove them when disabled.
+* `public static $supports` – the block supports (colors with gradients, background image, typography, spacing, border). `Blocks` passes the classes and styles of `WP_Block_Supports::apply_block_supports()` to `Build::render_block()`, which adds them to the `attributes` of the component. Link colors (elements) and background images are added by the render filters of WordPress to the first html element, which is the main element of the component.
 * `public static $inner_blocks = true` – for blocks with inner blocks (header, footer, section). The rendered inner blocks are passed by `Blocks` as the `inner_blocks` property (never from attributes) and echoed where the atoms are displayed. The `edit.tsx` exports `save` (`saveInnerBlocks`) and uses `InnerBlocksArea`.
 
 ### Structured data

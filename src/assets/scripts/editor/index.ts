@@ -8,3 +8,4 @@ export { default as BlockWrapper } from "./BlockWrapper";
 
 export { default as Preview } from "./Preview";
 export { default as InnerBlocksArea, saveInnerBlocks } from "./InnerBlocksArea";
+export { default as ColorControl, LegacyValue } from "./ColorControls";

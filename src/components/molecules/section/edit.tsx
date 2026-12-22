@@ -36,7 +36,7 @@ interface EditProps {
 export const save = saveInnerBlocks;
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { align, atoms, columns, container, custom_action, grid, grid_gap, height, molecules, tag, scroll, video } =
+  const { align, atoms, columns, container, custom_action, grid, grid_gap, height, molecules, tag, scroll } =
     attributes;
   const legacy = [atoms, columns, molecules].some((value) => Array.isArray(value) && value.length > 0);
   const classes = ["molecule", "molecule-section"]
@@ -104,12 +104,6 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
               setAttributes({ custom_action: value })
             }
             help={__("Add custom WordPress action hooks", "wp-components")}
-          />
-          <TextControl
-            label={__("Background Video URL", "wp-components")}
-            value={video}
-            onChange={(value: string) => setAttributes({ video: value })}
-            placeholder="https://example.com/video.mp4"
           />
         </PanelBody>
 

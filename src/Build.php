@@ -223,10 +223,11 @@ class Build
      * @param string $type       The type, either atom or molecule
      * @param array  $attributes   The block attributes
      * @param string $inner_blocks The rendered inner blocks, for components that support them (see Component::$inner_blocks)
+     * @param array  $wrapper      The class and style of the block supports, as returned by WP_Block_Supports::apply_block_supports()
      *
      * @return string The rendered component
      */
-    public static function render_block(string $component, string $type, array $attributes = [], string $inner_blocks = ""): string
+    public static function render_block(string $component, string $type, array $attributes = [], string $inner_blocks = "", array $wrapper = []): string
     {
         $properties = array_filter($attributes, function ($value) {
             return $value !== "" && $value !== null && $value !== [];
@@ -239,6 +240,8 @@ class Build
             $properties["inner_blocks"] = $inner_blocks;
         }
 
+        $properties = self::add_block_supports($properties, $wrapper);
+
         self::$sanitize_depth++;
 
         try {
@@ -248,6 +251,56 @@ class Build
         } finally {
             self::$sanitize_depth--;
         }
+    }
+
+    /**
+     * Adds the classes and inline styles of the block supports to the html attributes of a component
+     *
+     * @param array $properties The properties of the component
+     * @param array $wrapper    The class and style of the block supports
+     *
+     * @return array The properties
+     */
+    private static function add_block_supports(array $properties, array $wrapper): array
+    {
+        $html = isset($properties["attributes"]) && is_array($properties["attributes"]) ? $properties["attributes"] : [];
+
+        if (!empty($wrapper["class"]) && is_string($wrapper["class"])) {
+            $html["class"] = trim((isset($html["class"]) && is_string($html["class"]) ? $html["class"] : "") . " " . $wrapper["class"]);
+        }
+
+        if (!empty($wrapper["style"]) && is_string($wrapper["style"])) {
+            $styles = isset($html["style"]) && is_array($html["style"]) ? $html["style"] : self::parse_style(isset($html["style"]) && is_string($html["style"]) ? $html["style"] : "");
+            $html["style"] = array_merge($styles, self::parse_style($wrapper["style"]));
+        }
+
+        if ($html) {
+            $properties["attributes"] = $html;
+        }
+
+        return $properties;
+    }
+
+    /**
+     * Converts an inline style into an array of css property => value, as used by the style attribute of components
+     *
+     * @param string $style The inline style
+     *
+     * @return array The styles
+     */
+    private static function parse_style(string $style): array
+    {
+        $styles = [];
+
+        foreach (explode(";", $style) as $declaration) {
+            $parts = explode(":", $declaration, 2);
+
+            if (count($parts) === 2 && trim($parts[0]) !== "" && trim($parts[1]) !== "") {
+                $styles[trim($parts[0])] = trim($parts[1]);
+            }
+        }
+
+        return $styles;
     }
 
     /**

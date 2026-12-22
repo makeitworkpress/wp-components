@@ -1,11 +1,15 @@
 /**
  * BaseAttributesPanel - Reusable panel for $base_atts defined in Component.php
- * Provides controls for: align, animation, appear, background, border, boxshadow,
- * color, display, float, grid, height, hover, overlay, parallax, position, rounded, video, width
+ * Provides controls for: align, animation, appear, boxshadow, display, float, grid, height, hover, overlay, parallax,
+ * position, rounded, video and width. Colors, gradients, background images and borders use the block supports of WordPress;
+ * values of the former background, color and border attributes are shown, so they can be removed.
  */
+import ColorControl, { LegacyValue } from "./ColorControls";
+
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
-const { PanelBody, SelectControl, TextControl, ToggleControl } = wp.components;
+const { Button, PanelBody, RangeControl, SelectControl, TextControl, ToggleControl } = wp.components;
+const { MediaUpload, MediaUploadCheck } = wp.blockEditor;
 
 export interface BaseAttributes {
   align: string;
@@ -20,7 +24,7 @@ export interface BaseAttributes {
   grid: string | boolean;
   height: string;
   hover: string;
-  overlay: string;
+  overlay: string | { color?: string; opacity?: number | string };
   parallax: string | boolean;
   position: string;
   rounded: string;
@@ -149,6 +153,16 @@ export default function BaseAttributesPanel({
     width = "",
   } = attributes;
 
+  // Overlays are stored as color and opacity. Former preset values, such as opacity50, set the opacity of a black overlay.
+  const legacyOpacity = typeof overlay === "string" ? overlay.match(/^opacity(\d+)$/) : null;
+  const overlayColor = typeof overlay === "object" && overlay ? overlay.color || "" : legacyOpacity ? "#000000" : "";
+  const overlayOpacity =
+    typeof overlay === "object" && overlay && overlay.opacity !== undefined
+      ? Number(overlay.opacity)
+      : legacyOpacity
+        ? Number(legacyOpacity[1]) / 100
+        : 0.5;
+
   return (
     <>
       <PanelBody title={__("Layout", "wp-components")} initialOpen={false}>
@@ -204,26 +218,16 @@ export default function BaseAttributesPanel({
       </PanelBody>
 
       <PanelBody title={__("Appearance", "wp-components")} initialOpen={false}>
-        <TextControl
-          label={__("Background", "wp-components")}
-          value={background}
-          onChange={(value: string) => setAttributes({ background: value })}
-          placeholder="#ffffff, rgb(0,0,0), url(...)"
-          help={__("Color value, gradient, or image URL", "wp-components")}
-        />
-        <TextControl
-          label={__("Text Color", "wp-components")}
-          value={color}
-          onChange={(value: string) => setAttributes({ color: value })}
-          placeholder="#000000, rgb(0,0,0)"
-        />
-        <TextControl
-          label={__("Border", "wp-components")}
-          value={border}
-          onChange={(value: string) => setAttributes({ border: value })}
-          placeholder="#000000, linear-gradient(...)"
-          help={__("Border color or gradient", "wp-components")}
-        />
+        {/* Colors, gradients, background images and borders are set with the block supports (Color, Background and Border) */}
+        {background && (
+          <LegacyValue label={__("Background", "wp-components")} value={background} onClear={() => setAttributes({ background: "" })} />
+        )}
+        {color && (
+          <LegacyValue label={__("Text Color", "wp-components")} value={color} onClear={() => setAttributes({ color: "" })} />
+        )}
+        {border && (
+          <LegacyValue label={__("Border", "wp-components")} value={border} onClear={() => setAttributes({ border: "" })} />
+        )}
         <SelectControl
           label={__("Rounded Corners", "wp-components")}
           value={rounded}
@@ -236,13 +240,22 @@ export default function BaseAttributesPanel({
           options={BOXSHADOW_OPTIONS}
           onChange={(value: string) => setAttributes({ boxshadow: value })}
         />
-        <TextControl
+        <ColorControl
           label={__("Overlay", "wp-components")}
-          value={overlay}
-          onChange={(value: string) => setAttributes({ overlay: value })}
-          placeholder="dark, light, or custom"
-          help={__("Overlay style preset", "wp-components")}
+          value={overlayColor}
+          onChange={(value: string) => setAttributes({ overlay: value ? { color: value, opacity: overlayOpacity } : "" })}
+          help={__("A colored layer on top of the background, such as a background image.", "wp-components")}
         />
+        {overlayColor && (
+          <RangeControl
+            label={__("Overlay Opacity", "wp-components")}
+            value={overlayOpacity}
+            min={0}
+            max={1}
+            step={0.05}
+            onChange={(value: number) => setAttributes({ overlay: { color: overlayColor, opacity: value ?? 0.5 } })}
+          />
+        )}
       </PanelBody>
 
       <PanelBody
@@ -284,12 +297,23 @@ export default function BaseAttributesPanel({
       </PanelBody>
 
       <PanelBody title={__("Media", "wp-components")} initialOpen={false}>
+        <MediaUploadCheck>
+          <MediaUpload
+            allowedTypes={["video"]}
+            onSelect={(media: { url?: string }) => setAttributes({ video: media && media.url ? media.url : "" })}
+            render={({ open }: { open: () => void }) => (
+              <Button variant="secondary" onClick={open}>
+                {video ? __("Replace Video Background", "wp-components") : __("Select Video Background", "wp-components")}
+              </Button>
+            )}
+          />
+        </MediaUploadCheck>
         <TextControl
           label={__("Video Background", "wp-components")}
           value={video}
           onChange={(value: string) => setAttributes({ video: value })}
           placeholder="https://..."
-          help={__("Video URL for background", "wp-components")}
+          help={__("A video from the media library, or the url of a video", "wp-components")}
         />
       </PanelBody>
     </>
