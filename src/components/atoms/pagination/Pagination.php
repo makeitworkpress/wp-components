@@ -10,6 +10,16 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Pagination extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "numbers" => ["label" => "Numbers and Links", "selector" => '.page-numbers, a', "supports" => self::PART_BUTTON],
+        "hover" => ["label" => "Numbers and Links (hover)", "selector" => 'a:hover', "supports" => self::PART_STATE],
+        "current" => ["label" => "Current Page", "selector" => '.page-numbers.current', "supports" => self::PART_STATE],
+    ];
     protected static $merge_deep = false;
 
     public static $block = [

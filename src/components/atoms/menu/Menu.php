@@ -11,6 +11,20 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Menu extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "items" => ["label" => "Menu Items", "selector" => '.menu > li > a', "supports" => self::PART_BUTTON],
+        "items-hover" => ["label" => "Menu Items (hover)", "selector" => '.menu > li > a:hover', "supports" => self::PART_STATE],
+        "items-active" => ["label" => "Current Menu Item", "selector" => '.menu > .current-menu-item > a, .menu > .current-menu-ancestor > a', "supports" => self::PART_STATE],
+        "submenus" => ["label" => "Submenus", "selector" => '.sub-menu', "supports" => self::PART_BOX],
+        "submenu-items" => ["label" => "Submenu Items", "selector" => '.sub-menu a', "supports" => self::PART_BUTTON],
+        "submenu-items-hover" => ["label" => "Submenu Items (hover)", "selector" => '.sub-menu a:hover', "supports" => self::PART_STATE],
+        "hamburger" => ["label" => "Hamburger Lines", "selector" => '.atom-menu-hamburger span', "supports" => ["background"]],
+    ];
     public static $block = [
         "name" => "wpc/menu",
         "title" => "Menu",

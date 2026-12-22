@@ -12,6 +12,25 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Posts extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "items" => ["label" => "Posts", "selector" => '.molecule-post', "supports" => self::PART_BOX],
+        "image" => ["label" => "Images", "selector" => '.entry-image img', "supports" => self::PART_BOX],
+        "titles" => ["label" => "Titles", "selector" => '.entry-title, .entry-title a', "supports" => self::PART_TEXT],
+        "titles-hover" => ["label" => "Titles (hover)", "selector" => '.entry-title a:hover', "supports" => ["color"]],
+        "header" => ["label" => "Header", "selector" => '.entry-header', "supports" => self::PART_TEXT],
+        "text" => ["label" => "Text", "selector" => '.entry-content', "supports" => self::PART_TEXT],
+        "footer" => ["label" => "Footer", "selector" => '.entry-footer', "supports" => self::PART_TEXT],
+        "buttons" => ["label" => "Buttons", "selector" => '.entry-footer .atom-button', "supports" => self::PART_BUTTON],
+        "buttons-hover" => ["label" => "Buttons (hover)", "selector" => '.entry-footer .atom-button:hover', "supports" => self::PART_STATE],
+        "pagination" => ["label" => "Pagination", "selector" => '.atom-pagination .page-numbers', "supports" => self::PART_BUTTON],
+        "pagination-current" => ["label" => "Current Page", "selector" => '.atom-pagination .page-numbers.current', "supports" => self::PART_STATE],
+        "none" => ["label" => "No Posts Text", "selector" => '.atom-posts-none', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/posts",
         "title" => "Posts",

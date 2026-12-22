@@ -10,6 +10,16 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Terms extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "terms" => ["label" => "Terms", "selector" => '.atom-term', "supports" => self::PART_BUTTON],
+        "terms-hover" => ["label" => "Terms (hover)", "selector" => '.atom-term:hover', "supports" => self::PART_STATE],
+        "separators" => ["label" => "Separators", "selector" => '.atom-terms-seperator', "supports" => self::PART_TEXT],
+    ];
     protected static $merge_deep = false;
 
     public static $block = [

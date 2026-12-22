@@ -10,6 +10,17 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Section extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "container" => ["label" => "Container", "selector" => '.components-container', "supports" => self::PART_BOX],
+        "headings" => ["label" => "Headings", "selector" => 'h1, h2, h3, h4, h5, h6', "supports" => self::PART_TEXT],
+        "links" => ["label" => "Links", "selector" => 'a:not(.wp-element-button):not(.atom-button)', "supports" => ["color"]],
+        "links-hover" => ["label" => "Links (hover)", "selector" => 'a:not(.wp-element-button):not(.atom-button):hover', "supports" => ["color"]],
+    ];
     public static $inner_blocks = true;
 
     public static $block = [

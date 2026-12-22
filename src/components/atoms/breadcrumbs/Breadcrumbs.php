@@ -10,6 +10,17 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Breadcrumbs extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "links" => ["label" => "Links", "selector" => 'a', "supports" => self::PART_TEXT],
+        "links-hover" => ["label" => "Links (hover)", "selector" => 'a:hover', "supports" => self::PART_STATE],
+        "current" => ["label" => "Current Page", "selector" => 'li:last-child a', "supports" => self::PART_TEXT],
+        "separators" => ["label" => "Separators", "selector" => '.atom-breadcrumbs-seperator', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/breadcrumbs",
         "title" => "Breadcrumbs",

@@ -240,14 +240,28 @@ class Build
             $properties["inner_blocks"] = $inner_blocks;
         }
 
+        // The styles of the parts of the block, such as the links of a menu, are output as css for a class of the block
+        // Components without parts may have a styles property of their own, such as the map
+        $class = self::load_component($component, $type);
+        $parts = ["class" => "", "css" => ""];
+
+        if ($class && $class::get_parts()) {
+            $parts = Parts::get($class::get_parts(), $attributes["styles"] ?? []);
+            unset($properties["styles"]);
+        }
+
+        if ($parts["class"]) {
+            $wrapper["class"] = trim((isset($wrapper["class"]) && is_string($wrapper["class"]) ? $wrapper["class"] : "") . " " . $parts["class"]);
+        }
+
         $properties = self::add_block_supports($properties, $wrapper);
 
         self::$sanitize_depth++;
 
         try {
-            return $type === "molecule"
+            return Parts::output($parts["css"]) . ($type === "molecule"
                 ? self::molecule($component, $properties, false)
-                : self::atom($component, $properties, false);
+                : self::atom($component, $properties, false));
         } finally {
             self::$sanitize_depth--;
         }

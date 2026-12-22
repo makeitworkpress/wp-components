@@ -12,6 +12,15 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Rate extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "stars" => ["label" => "Stars", "selector" => '.atom-rate-star', "supports" => self::PART_TEXT],
+        "rating" => ["label" => "Rating", "selector" => '.atom-rate-anchor', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/rate",
         "title" => "Rate",

@@ -12,6 +12,15 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Logo extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "title" => ["label" => "Title", "selector" => '.atom-logo-title', "supports" => self::PART_TEXT],
+        "image" => ["label" => "Image", "selector" => 'img', "supports" => self::PART_BOX],
+    ];
     public static $block = [
         "name" => "wpc/logo",
         "title" => "Logo",

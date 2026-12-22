@@ -11,6 +11,17 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Share extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "title" => ["label" => "Title", "selector" => '.atom-share-title', "supports" => self::PART_TEXT],
+        "networks" => ["label" => "Networks", "selector" => 'a.atom-network', "supports" => self::PART_BUTTON],
+        "networks-hover" => ["label" => "Networks (hover)", "selector" => 'a.atom-network:hover', "supports" => self::PART_STATE],
+        "icons" => ["label" => "Icons", "selector" => 'a.atom-network i', "supports" => ["color"]],
+    ];
     protected static $merge_deep = false;
 
     public static $block = [

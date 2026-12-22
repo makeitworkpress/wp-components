@@ -11,6 +11,20 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Search extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "field" => ["label" => "Search Field", "selector" => '.search-field', "supports" => self::PART_BUTTON],
+        "button" => ["label" => "Search Button", "selector" => '.search-submit', "supports" => self::PART_BUTTON],
+        "button-hover" => ["label" => "Search Button (hover)", "selector" => '.search-submit:hover', "supports" => self::PART_STATE],
+        "results" => ["label" => "Results", "selector" => '.atom-search-results', "supports" => self::PART_BOX],
+        "result-links" => ["label" => "Result Links", "selector" => '.atom-search-results a', "supports" => self::PART_TEXT],
+        "all" => ["label" => "All Results Link", "selector" => '.atom-search-all', "supports" => self::PART_BUTTON],
+        "expand" => ["label" => "Expand Icon", "selector" => '.atom-search-expand', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/search",
         "title" => "Search",

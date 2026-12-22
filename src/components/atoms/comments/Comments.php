@@ -11,6 +11,24 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Comments extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "title" => ["label" => "Title", "selector" => '.atom-comments-title', "supports" => self::PART_TEXT],
+        "comments" => ["label" => "Comments", "selector" => '.comment-body', "supports" => self::PART_BOX],
+        "authors" => ["label" => "Authors", "selector" => '.comment-author', "supports" => self::PART_TEXT],
+        "meta" => ["label" => "Date", "selector" => '.comment-metadata, .comment-metadata a', "supports" => self::PART_TEXT],
+        "text" => ["label" => "Text", "selector" => '.comment-content', "supports" => self::PART_TEXT],
+        "reply" => ["label" => "Reply Buttons", "selector" => '.reply a', "supports" => self::PART_BUTTON],
+        "form-title" => ["label" => "Form Title", "selector" => '.comment-reply-title', "supports" => self::PART_TEXT],
+        "form-labels" => ["label" => "Form Labels", "selector" => '.comment-form label', "supports" => self::PART_TEXT],
+        "form-fields" => ["label" => "Form Fields", "selector" => '.comment-form input:not([type="submit"]):not([type="checkbox"]), .comment-form textarea', "supports" => self::PART_BUTTON],
+        "submit" => ["label" => "Submit Button", "selector" => '.comment-form [type="submit"]', "supports" => self::PART_BUTTON],
+        "submit-hover" => ["label" => "Submit Button (hover)", "selector" => '.comment-form [type="submit"]:hover', "supports" => self::PART_STATE],
+    ];
     public static $block = [
         "name" => "wpc/comments",
         "title" => "Comments",

@@ -11,6 +11,17 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Termlist extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "items" => ["label" => "Taxonomies", "selector" => '.atom-termlist-item', "supports" => self::PART_TEXT],
+        "icons" => ["label" => "Icons", "selector" => '.atom-termlist-item > i', "supports" => ["color"]],
+        "links" => ["label" => "Terms", "selector" => '.atom-termlist-item a', "supports" => self::PART_BUTTON],
+        "links-hover" => ["label" => "Terms (hover)", "selector" => '.atom-termlist-item a:hover', "supports" => self::PART_STATE],
+    ];
     public static $block = [
         "name" => "wpc/termlist",
         "title" => "Term List",

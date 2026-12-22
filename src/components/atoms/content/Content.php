@@ -10,6 +10,16 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Content extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "links" => ["label" => "Links", "selector" => 'a:not(.wp-element-button)', "supports" => ["color"]],
+        "links-hover" => ["label" => "Links (hover)", "selector" => 'a:not(.wp-element-button):hover', "supports" => ["color"]],
+        "headings" => ["label" => "Headings", "selector" => 'h1, h2, h3, h4, h5, h6', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/content",
         "title" => "Content",

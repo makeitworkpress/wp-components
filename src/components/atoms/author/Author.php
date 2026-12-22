@@ -11,6 +11,17 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Author extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "avatar" => ["label" => "Avatar", "selector" => '.atom-author-avatar img', "supports" => self::PART_BOX],
+        "name" => ["label" => "Name", "selector" => '.atom-author-description h4', "supports" => self::PART_TEXT],
+        "text" => ["label" => "Text", "selector" => '.atom-author-description p', "supports" => self::PART_TEXT],
+        "links" => ["label" => "Links", "selector" => 'a', "supports" => ["color"]],
+    ];
     public static $block = [
         "name" => "wpc/author",
         "title" => "Author",

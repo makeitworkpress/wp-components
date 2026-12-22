@@ -10,6 +10,16 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Copyright extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "year" => ["label" => "Year", "selector" => '.atom-copyright-year', "supports" => self::PART_TEXT],
+        "holder" => ["label" => "Name", "selector" => '.atom-copyright-holder', "supports" => self::PART_TEXT],
+        "links" => ["label" => "Links", "selector" => 'a', "supports" => ["color"]],
+    ];
     protected static $merge_deep = false;
 
     public static $block = [

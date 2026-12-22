@@ -12,6 +12,7 @@
 namespace MakeitWorkPress\WP_Components\Components;
 
 use MakeitWorkPress\WP_Components\Build;
+use MakeitWorkPress\WP_Components\Parts;
 use MakeitWorkPress\WP_Components\Props;
 use ReflectionClass;
 
@@ -39,6 +40,24 @@ abstract class Component
      * @access public
      */
     public static $inner_blocks = false;
+
+    /**
+     * Groups of styles for parts of the component, see $parts
+     */
+    public const PART_TEXT = ["color", "typography", "spacing"];
+    public const PART_BOX = ["background", "border", "spacing"];
+    public const PART_BUTTON = ["color", "background", "typography", "border", "spacing"];
+    public const PART_STATE = ["color", "background", "border"];
+
+    /**
+     * The parts of the component that can be styled in the block editor, such as the links of a menu or the title of posts.
+     * Defined as key => ['label' => '', 'selector' => '', 'supports' => []]. The selector is relative to the main element of the
+     * component, or applies to the main element itself if it starts with &, such as &:hover. The supports are the groups of
+     * styles that can be set, being color, background, typography, border and spacing (see the PART_ constants and Parts).
+     * The styles are stored in the styles attribute of the block.
+     * @access public
+     */
+    public static $parts = [];
 
     /**
      * The block supports of WordPress, such as colors (with gradients), a background image, typography, spacing and borders.
@@ -196,7 +215,36 @@ abstract class Component
         $settings["attributes"] = Props::clean_schema(static::get_component_atts());
         $settings["supports"] = array_replace_recursive(static::$supports, $settings["supports"] ?? []);
 
+        // The styles of the parts of the block, as part => style => value
+        if (static::get_parts() && !isset($settings["attributes"]["styles"])) {
+            $settings["attributes"]["styles"] = ["type" => "object", "default" => []];
+        }
+
         return $settings;
+    }
+
+    /**
+     * Returns the parts of the component that can be styled in the block editor, with translated labels
+     *
+     * @return array The parts, as key => ['label' => '', 'selector' => '', 'supports' => []]
+     */
+    public static function get_parts(): array
+    {
+        $parts = [];
+
+        foreach (static::$parts as $key => $part) {
+            if (!is_array($part) || empty($part["selector"])) {
+                continue;
+            }
+
+            $parts[$key] = [
+                "label" => __($part["label"] ?? $key, WP_COMPONENTS_LANGUAGE),
+                "selector" => (string) $part["selector"],
+                "supports" => array_values(array_intersect((array) ($part["supports"] ?? []), array_keys(Parts::SUPPORTS))),
+            ];
+        }
+
+        return $parts;
     }
 
     /**

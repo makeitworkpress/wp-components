@@ -10,6 +10,16 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Cart extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "icon" => ["label" => "Icon", "selector" => '.atom-cart-icon', "supports" => self::PART_TEXT],
+        "count" => ["label" => "Count", "selector" => '.atom-cart-count', "supports" => self::PART_BUTTON],
+        "content" => ["label" => "Cart Content", "selector" => '.atom-cart-content', "supports" => self::PART_BOX],
+    ];
     protected static $merge_deep = false;
 
     public static $block = [

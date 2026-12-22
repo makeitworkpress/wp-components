@@ -10,6 +10,16 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Slider extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "slides" => ["label" => "Slides", "selector" => '.molecule-slide-wrapper', "supports" => self::PART_BOX],
+        "captions" => ["label" => "Captions", "selector" => '.molecule-slide-caption', "supports" => self::PART_BUTTON],
+        "thumbnails" => ["label" => "Thumbnails", "selector" => '.slider-thumbnail', "supports" => self::PART_BOX],
+    ];
     public static $block = [
         "name" => "wpc/slider",
         "title" => "Slider",
