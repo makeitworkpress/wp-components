@@ -11,6 +11,14 @@
  * - border: border color and radius
  * - spacing: padding and margin
  *
+ * A part can map a style to a css custom property with 'variables', such as for scripts that read their colors from custom
+ * properties. These properties are set on the main element. With 'properties', a style is set as another css property, such as
+ * the color of a range slider as accent-color.
+ *
+ * Plugins can use the same system for their own blocks: normalize their parts with Parts::normalize(), output the css of
+ * Parts::get() with Parts::output() and add the class to the block. In the editor, add the parts to window.wpcParts[blockName]
+ * and render window.wpcEditor.PartStyles (script handle wpc-part-styles) within the block.
+ *
  * The styles are stored in the styles attribute of a block as part => [style => value], set in the block editor with the
  * Part Styles panel. They are output as css rules for a class that is unique for these styles, which are printed in the head
  * (block themes) or the footer. Previews in the block editor get the css inline.
@@ -68,6 +76,88 @@ class Parts
     private static $hooked = false;
 
     /**
+     * Registers the script of the Part Styles panel for blocks of plugins and themes, and the styles of the panel
+     */
+    public static function init(): void
+    {
+        add_action("init", [__CLASS__, "register_editor_script"]);
+        add_action("enqueue_block_editor_assets", [__CLASS__, "enqueue_editor_styles"]);
+    }
+
+    /**
+     * Registers the script that exposes the Part Styles panel as window.wpcEditor.PartStyles
+     */
+    public static function register_editor_script(): void
+    {
+        wp_register_script(
+            "wpc-part-styles",
+            WP_COMPONENTS_ASSETS . "wpc-part-styles.min.js",
+            ["wp-block-editor", "wp-components", "wp-data", "wp-element", "wp-i18n"],
+            WP_COMPONENTS_VERSION,
+            true,
+        );
+    }
+
+    /**
+     * Adds the styles for the interface of the Part Styles panel in the block editor
+     */
+    public static function enqueue_editor_styles(): void
+    {
+        wp_register_style("wpc-editor-ui", false, [], WP_COMPONENTS_VERSION);
+        wp_enqueue_style("wpc-editor-ui");
+        wp_add_inline_style(
+            "wpc-editor-ui",
+            ".wpc-part-item{grid-column:1/-1}.wpc-part-item .components-dropdown{display:block;width:100%}" .
+                ".wpc-part-toggle.components-button{width:100%;gap:8px;justify-content:flex-start;box-shadow:inset 0 0 0 1px #ddd}" .
+                ".wpc-part-swatch{flex-shrink:0;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}" .
+                ".wpc-part-label{flex:1;text-align:left}" .
+                ".wpc-part-count{min-width:18px;padding:0 5px;border-radius:9px;background:#1e1e1e;color:#fff;font-size:11px;line-height:18px;text-align:center}" .
+                ".wpc-part-controls{display:grid;gap:16px;width:260px}",
+        );
+    }
+
+    /**
+     * Normalizes the definitions of parts: removes parts without a selector or variables, unknown supports, and variables and
+     * properties with invalid names
+     *
+     * @param array $parts The parts, as key => ['label', 'selector', 'supports', 'variables', 'properties']
+     *
+     * @return array The normalized parts
+     */
+    public static function normalize(array $parts): array
+    {
+        $normalized = [];
+
+        foreach ($parts as $key => $part) {
+            if (!is_array($part)) {
+                continue;
+            }
+
+            $item = [
+                "label" => (string) ($part["label"] ?? $key),
+                "selector" => (string) ($part["selector"] ?? ""),
+                "supports" => array_values(array_intersect((array) ($part["supports"] ?? []), array_keys(self::SUPPORTS))),
+            ];
+
+            foreach (["variables" => '/^--[a-z0-9-]+$/', "properties" => '/^[a-z-]+$/'] as $type => $pattern) {
+                $map = array_filter((array) ($part[$type] ?? []), function ($name, $style) use ($pattern) {
+                    return isset(self::PROPERTIES[$style]) && is_string($name) && preg_match($pattern, $name);
+                }, ARRAY_FILTER_USE_BOTH);
+
+                if ($map) {
+                    $item[$type] = $map;
+                }
+            }
+
+            if ($item["selector"] !== "" || !empty($item["variables"])) {
+                $normalized[$key] = $item;
+            }
+        }
+
+        return $normalized;
+    }
+
+    /**
      * Returns the class and css for the styles of the parts of a block
      *
      * @param array $parts  The parts of the component, see Component::get_parts()
@@ -85,8 +175,8 @@ class Parts
 
         $rules = [];
 
-        foreach ($parts as $key => $part) {
-            if (empty($styles[$key]) || !is_array($styles[$key]) || empty($part["selector"])) {
+        foreach (self::normalize($parts) as $key => $part) {
+            if (empty($styles[$key]) || !is_array($styles[$key])) {
                 continue;
             }
 
@@ -97,6 +187,7 @@ class Parts
             }
 
             $declarations = [];
+            $variables = [];
 
             foreach ($styles[$key] as $style => $value) {
                 if (!in_array($style, $allowed, true) || !isset(self::PROPERTIES[$style])) {
@@ -105,13 +196,27 @@ class Parts
 
                 $value = self::sanitize(self::PROPERTIES[$style], $value);
 
-                if ($value !== "") {
-                    $declarations[self::PROPERTIES[$style]] = $value;
+                if ($value === "") {
+                    continue;
+                }
+
+                // Styles that are mapped to a custom property, which is set on the main element, or to another css property
+                if (isset($part["variables"][$style])) {
+                    // Custom properties are read by scripts as colors, which can't be gradients
+                    if (stripos($value, "gradient(") === false) {
+                        $variables[$part["variables"][$style]] = $value;
+                    }
+                } else {
+                    $declarations[$part["properties"][$style] ?? self::PROPERTIES[$style]] = $value;
                 }
             }
 
-            if ($declarations) {
-                $rules[] = ["selector" => (string) $part["selector"], "declarations" => $declarations];
+            if ($declarations && $part["selector"] !== "") {
+                $rules[] = ["selector" => $part["selector"], "declarations" => $declarations];
+            }
+
+            if ($variables) {
+                $rules[] = ["selector" => "&", "declarations" => $variables];
             }
         }
 

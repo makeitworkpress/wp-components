@@ -51,7 +51,8 @@ abstract class Component
 
     /**
      * The parts of the component that can be styled in the block editor, such as the links of a menu or the title of posts.
-     * Defined as key => ['label' => '', 'selector' => '', 'supports' => []]. The selector is relative to the main element of the
+     * Defined as key => ['label' => '', 'selector' => '', 'supports' => []], optionally with 'variables' and 'properties' (see Parts).
+     * The selector is relative to the main element of the
      * component, or applies to the main element itself if it starts with &, such as &:hover. The supports are the groups of
      * styles that can be set, being color, background, typography, border and spacing (see the PART_ constants and Parts).
      * The styles are stored in the styles attribute of the block.
@@ -230,18 +231,10 @@ abstract class Component
      */
     public static function get_parts(): array
     {
-        $parts = [];
+        $parts = Parts::normalize(static::$parts);
 
-        foreach (static::$parts as $key => $part) {
-            if (!is_array($part) || empty($part["selector"])) {
-                continue;
-            }
-
-            $parts[$key] = [
-                "label" => __($part["label"] ?? $key, WP_COMPONENTS_LANGUAGE),
-                "selector" => (string) $part["selector"],
-                "supports" => array_values(array_intersect((array) ($part["supports"] ?? []), array_keys(Parts::SUPPORTS))),
-            ];
+        foreach ($parts as $key => $part) {
+            $parts[$key]["label"] = __($part["label"], WP_COMPONENTS_LANGUAGE);
         }
 
         return $parts;

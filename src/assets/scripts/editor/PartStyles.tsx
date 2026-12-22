@@ -2,7 +2,9 @@
  * PartStyles - Styles for the parts of a block, such as the links of a menu, the title of posts or the active tab of the tabs.
  *
  * Shown under Styles in the block settings, and rendered by BlockWrapper for every block with parts. The parts of each block,
- * with the styles they support, are defined by Component::$parts and localized as window.wpcParts by Blocks. Each part opens
+ * with the styles they support, are defined by Component::$parts and localized as window.wpcParts by Blocks. Plugins add the
+ * parts of their blocks to window.wpcParts as well, and render this panel as window.wpcEditor.PartStyles (see part-styles.ts).
+ * A background that is mapped to a custom property (variables) is read by scripts as a color, so it can't be a gradient. Each part opens
  * a popover with its styles: text color, background (color or gradient), typography, border and spacing, using the colors,
  * gradients, fonts and font sizes of the theme. The styles are stored in the styles attribute as part => style => value,
  * and output as css by Parts.
@@ -32,6 +34,7 @@ interface Part {
     label: string;
     selector: string;
     supports: string[];
+    variables?: Record<string, string>;
 }
 
 type PartValues = Record<string, string>;
@@ -79,7 +82,7 @@ function PartControls({ part, values, onChange }: { part: Part; values: PartValu
     return (
         <div className="wpc-part-controls">
             {supports.includes('color') && color('color', __('Text Color', "wp-components"))}
-            {supports.includes('background') && color('background', __('Background', "wp-components"), true)}
+            {supports.includes('background') && color('background', __('Background', "wp-components"), !(part.variables && part.variables.background))}
             {supports.includes('typography') && (
                 <>
                     {FontFamilyControl && flatten(fontFamilies).length > 0 && (

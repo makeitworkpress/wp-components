@@ -161,6 +161,12 @@ public static $parts = [
 ];
 ```
 The supports are `color`, `background`, `typography`, `border` and `spacing`, with the groups `PART_TEXT`, `PART_BOX`, `PART_BUTTON` and `PART_STATE` (for hover and active states). Colors and gradients are validated, other values are checked with `safecss_filter_attr`.
+
+A part can also map a style to a css custom property on the main element with `'variables' => ['color' => '--my-color']`, for scripts that read their colors from custom properties (these can't be gradients), or set a style as another css property with `'properties' => ['color' => 'accent-color']`.
+
+Plugins and themes can use Part Styles for their own blocks:
+* render: `$parts = Parts::get( $parts, $attributes['styles'] )`, print `Parts::output( $parts['css'] )` and add `$parts['class']` to the block wrapper. Use `Parts::normalize()` for the parts that are given to the editor.
+* editor: add the parts to `window.wpcParts[blockName]`, enqueue the `wpc-part-styles` script and render `window.wpcEditor.PartStyles` within the block. The block needs a `styles` attribute of the type object.
 * In the block settings, the overlay has a color picker and opacity, and the video background a media picker. The free text fields for the background, text color and border are replaced by the block supports. Values that were saved in these fields are still rendered, and are shown in the editor with a button to remove them.
 * The header, footer and section blocks contain inner blocks, which are displayed where the atoms of the molecule are displayed: the main row of the header, the socket of the footer and the components of the section. New blocks start with a logo and menu (header) or a copyright notice (footer). Atoms, columns, molecules and sidebars set through the attributes are still rendered, and shown as preview above the inner blocks in the editor.
 * Blocks that display the data of the current post, such as the title, date or content, show a placeholder in the editor when there is no post to display, such as in the templates of the site editor.

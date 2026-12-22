@@ -54,6 +54,7 @@ const ctx = await esbuild.context({
   entryPoints: [
     { in: "src/assets/styles/styles.less", out: "wpc-styles.min" },
     { in: "src/assets/scripts/scripts.ts", out: "wpc-scripts.min" },
+    { in: "src/assets/scripts/editor/part-styles.ts", out: "wpc-part-styles.min" },
     ...blockEntryPoints,
   ],
   bundle: true,
