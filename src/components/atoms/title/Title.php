@@ -38,9 +38,9 @@ class Title extends Component
         $this->extract_microdata($atom);
 
         // Only the title of the post itself is its headline, not a custom title
-        $title = wp_strip_all_tags((string) $atom["title"]);
+        $title = Schema::text($atom["title"]);
 
-        if ($atom["schema"] && $title && Schema::is_post_context() && $title === wp_strip_all_tags(get_the_title())) {
+        if ($atom["schema"] && $title && Schema::is_post_context() && $title === Schema::text(get_the_title())) {
             Schema::post(null, ["headline" => $title]);
         }
 

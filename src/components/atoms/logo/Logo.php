@@ -78,11 +78,12 @@ class Logo extends Component
         if ($atom["schema"]) {
             // A person can be passed as (former microdata) itemtype, otherwise the site represents an organization
             $type = isset($microdata["itemtype"]) && preg_match("#schema\.org/Person$#", (string) $microdata["itemtype"]) ? "Person" : "Organization";
+            $type = apply_filters("components_schema_publisher_type", $type) === "Person" ? "Person" : "Organization";
 
             Schema::add([
                 "@id" => Schema::publisher_id(),
-                "@type" => apply_filters("components_schema_publisher_type", $type),
-                "name" => wp_strip_all_tags((string) $atom["title"]),
+                "@type" => $type,
+                "name" => Schema::text($atom["title"]),
                 "url" => (string) $atom["url"],
                 $type === "Person" ? "image" : "logo" => self::get_image_url($atom["default"]),
             ]);

@@ -55,9 +55,9 @@ class Author extends Component
             Schema::post(null, [
                 "author" => [
                     "@type" => "Person",
-                    "name" => wp_strip_all_tags((string) $atom["name"]),
+                    "name" => Schema::text($atom["name"]),
                     "url" => (string) $atom["url"],
-                    "jobTitle" => wp_strip_all_tags((string) $atom["job_title"]),
+                    "jobTitle" => Schema::text($atom["job_title"]),
                 ],
             ]);
         }
