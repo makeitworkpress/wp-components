@@ -31,7 +31,7 @@ interface EditProps {
 export const save = saveInnerBlocks;
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { atoms, container, grid_gap, sidebars, video } = attributes;
+  const { atoms, container, grid_gap, sidebars } = attributes;
   const legacy = (Array.isArray(atoms) && atoms.length > 0) || (!!sidebars && Object.keys(sidebars).length > 0);
 
   return (
@@ -56,12 +56,6 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
               { label: __("Large", "wp-components"), value: "large" },
             ]}
             onChange={(value: string) => setAttributes({ grid_gap: value })}
-          />
-          <TextControl
-            label={__("Background Video URL", "wp-components")}
-            value={video}
-            onChange={(value: string) => setAttributes({ video: value })}
-            placeholder="https://example.com/video.mp4"
           />
         </PanelBody>
 

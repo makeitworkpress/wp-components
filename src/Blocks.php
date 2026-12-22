@@ -171,7 +171,10 @@ class Blocks
             // Blocks with inner blocks, such as the header, footer and section, display the rendered inner blocks
             $inner_blocks = $class::$inner_blocks && is_string($content) ? $content : "";
 
-            return Build::render_block($component, $type, is_array($attributes) ? $attributes : [], $inner_blocks);
+            // The classes and styles of the block supports, such as colors, typography and spacing
+            $wrapper = class_exists("WP_Block_Supports") ? \WP_Block_Supports::get_instance()->apply_block_supports() : [];
+
+            return Build::render_block($component, $type, is_array($attributes) ? $attributes : [], $inner_blocks, $wrapper);
         };
 
         register_block_type($settings["name"], apply_filters("components_block_settings", $settings, $component, $type));

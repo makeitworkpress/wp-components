@@ -12,7 +12,8 @@ import {
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
-const { PanelBody, TextControl, ToggleControl } = wp.components;
+const { Button, PanelBody, TextControl, ToggleControl } = wp.components;
+const { MediaUpload, MediaUploadCheck } = wp.blockEditor;
 
 interface VideoAttributes extends Partial<BaseAttributes> {
   date: string;
@@ -50,6 +51,17 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
           title={__("Video Settings", "wp-components")}
           initialOpen={true}
         >
+          <MediaUploadCheck>
+            <MediaUpload
+              allowedTypes={["video"]}
+              onSelect={(media: { url?: string }) => setAttributes({ video: media && media.url ? media.url : "" })}
+              render={({ open }: { open: () => void }) => (
+                <Button variant="secondary" onClick={open}>
+                  {__("Select Video", "wp-components")}
+                </Button>
+              )}
+            />
+          </MediaUploadCheck>
           <TextControl
             label={__("Video URL or Embed", "wp-components")}
             value={video}
@@ -69,6 +81,17 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             onChange={(value: string) => setAttributes({ video_height: value })}
             placeholder="360"
           />
+          <MediaUploadCheck>
+            <MediaUpload
+              allowedTypes={["image"]}
+              onSelect={(media: { url?: string }) => setAttributes({ thumbnail: media && media.url ? media.url : "" })}
+              render={({ open }: { open: () => void }) => (
+                <Button variant="secondary" onClick={open}>
+                  {__("Select Thumbnail", "wp-components")}
+                </Button>
+              )}
+            />
+          </MediaUploadCheck>
           <TextControl
             label={__("Thumbnail URL", "wp-components")}
             value={thumbnail}

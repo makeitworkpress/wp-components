@@ -41,6 +41,47 @@ abstract class Component
     public static $inner_blocks = false;
 
     /**
+     * The block supports of WordPress, such as colors (with gradients), a background image, typography, spacing and borders.
+     * These are the settings of the block editor and the global styles of the site editor. They are applied to the main element
+     * of the component by Blocks, together with the generated class (wp-block-wpc-{name}) and additional css classes.
+     * Components can change these, for example to disable a support that does not apply.
+     * @access public
+     */
+    public static $supports = [
+        "html" => false,
+        "color" => [
+            "background" => true,
+            "gradients" => true,
+            "link" => true,
+            "text" => true,
+        ],
+        "background" => [
+            "backgroundImage" => true,
+            "backgroundSize" => true,
+        ],
+        "typography" => [
+            "fontSize" => true,
+            "lineHeight" => true,
+            "__experimentalFontFamily" => true,
+            "__experimentalFontStyle" => true,
+            "__experimentalFontWeight" => true,
+            "__experimentalLetterSpacing" => true,
+            "__experimentalTextDecoration" => true,
+            "__experimentalTextTransform" => true,
+        ],
+        "spacing" => [
+            "margin" => true,
+            "padding" => true,
+        ],
+        "__experimentalBorder" => [
+            "color" => true,
+            "radius" => true,
+            "style" => true,
+            "width" => true,
+        ],
+    ];
+
+    /**
      * Contains the component-specific attributes, defined in child classes.
      * Uses the register_block_type attributes format: ['key' => ['type' => 'string', 'default' => '']].
      * Additional (internal) schema keys, stripped before block registration:
@@ -153,6 +194,7 @@ abstract class Component
 
         $settings = static::$block;
         $settings["attributes"] = Props::clean_schema(static::get_component_atts());
+        $settings["supports"] = array_replace_recursive(static::$supports, $settings["supports"] ?? []);
 
         return $settings;
     }

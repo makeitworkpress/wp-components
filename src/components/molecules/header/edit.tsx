@@ -35,7 +35,7 @@ interface EditProps {
 export const save = saveInnerBlocks;
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { atoms, container, fixed, headroom, shrink, socket_atoms, top_atoms, transparent, video } = attributes;
+  const { atoms, container, fixed, headroom, shrink, socket_atoms, top_atoms, transparent } = attributes;
   const legacy = [atoms, socket_atoms, top_atoms].some((value) => Array.isArray(value) && value.length > 0);
 
   return (
@@ -83,17 +83,6 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
           />
         </PanelBody>
 
-        <PanelBody
-          title={__("Background", "wp-components")}
-          initialOpen={false}
-        >
-          <TextControl
-            label={__("Video URL", "wp-components")}
-            value={video}
-            onChange={(value: string) => setAttributes({ video: value })}
-            placeholder="https://example.com/video.mp4"
-          />
-        </PanelBody>
 
         <BaseAttributesPanel
           attributes={attributes}
