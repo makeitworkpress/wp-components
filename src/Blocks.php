@@ -163,12 +163,15 @@ class Blocks
         $settings["api_version"] = $settings["api_version"] ?? 3;
         $settings["title"] = __($settings["title"] ?? $component, WP_COMPONENTS_LANGUAGE);
         $settings["description"] = __($settings["description"] ?? "", WP_COMPONENTS_LANGUAGE);
-        $settings["render_callback"] = function ($attributes) use ($class, $component, $type) {
+        $settings["render_callback"] = function ($attributes, $content = "") use ($class, $component, $type) {
             if ($class::$requires_post && !self::has_post_context()) {
                 return "";
             }
 
-            return Build::render_block($component, $type, is_array($attributes) ? $attributes : []);
+            // Blocks with inner blocks, such as the header, footer and section, display the rendered inner blocks
+            $inner_blocks = $class::$inner_blocks && is_string($content) ? $content : "";
+
+            return Build::render_block($component, $type, is_array($attributes) ? $attributes : [], $inner_blocks);
         };
 
         register_block_type($settings["name"], apply_filters("components_block_settings", $settings, $component, $type));

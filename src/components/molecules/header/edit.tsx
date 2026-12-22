@@ -6,13 +6,14 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  InnerBlocksArea,
+  saveInnerBlocks,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, ToggleControl, TextControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface HeaderAttributes extends Partial<BaseAttributes> {
   atoms: Array<{ atom: string; properties: object }>;
@@ -31,8 +32,11 @@ interface EditProps {
   setAttributes: (attrs: Partial<HeaderAttributes>) => void;
 }
 
+export const save = saveInnerBlocks;
+
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { container, fixed, headroom, shrink, transparent, video } = attributes;
+  const { atoms, container, fixed, headroom, shrink, socket_atoms, top_atoms, transparent, video } = attributes;
+  const legacy = [atoms, socket_atoms, top_atoms].some((value) => Array.isArray(value) && value.length > 0);
 
   return (
     <BlockWrapper>
@@ -97,7 +101,19 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/header" attributes={attributes} />
+      <InnerBlocksArea
+        block="wpc/header"
+        attributes={attributes}
+        legacy={legacy}
+        className="molecule molecule-header molecule-header-top"
+        areaClassName="molecule-header-atoms"
+        container={container}
+        tagName="header"
+        template={[
+          ["wpc/logo", { float: "left" }],
+          ["wpc/menu", { float: "right" }],
+        ]}
+      />
     </BlockWrapper>
   );
 }

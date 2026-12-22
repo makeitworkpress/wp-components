@@ -6,13 +6,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextareaControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface ModalAttributes extends Partial<BaseAttributes> {
   content: string;
@@ -48,7 +48,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/modal" attributes={attributes} />
+      <Preview block="wpc/modal" attributes={attributes} />
     </BlockWrapper>
   );
 }

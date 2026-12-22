@@ -2,6 +2,7 @@
 namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Schema;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -24,7 +25,7 @@ class Date extends Component
     public static $atts = [
         "date" => ["type" => "string", "default" => ""], // Defaults to the date of the current post
         "icon" => ["type" => "string", "default" => ""],
-        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "schema" => ["type" => "boolean", "default" => true], // Adds the date to the structured data (JSON-LD) of the post
     ];
 
     protected static function runtime_defaults(): array
@@ -35,7 +36,14 @@ class Date extends Component
     protected function prepare_attributes(array $atom): array
     {
         $atom = $this->default_attributes($atom, ["datetime" => get_the_date("c")]);
+        $microdata = $this->extract_microdata($atom);
 
-        return $this->default_attributes($atom, ["itemprop" => "datePublished"], (bool) $atom["schema"]);
+        // A date with the (former microdata) itemprop dateModified describes the modified date
+        if ($atom["schema"] && Schema::is_post_context()) {
+            $property = isset($microdata["itemprop"]) && $microdata["itemprop"] === "dateModified" ? "dateModified" : "datePublished";
+            Schema::post(null, [$property => (string) $atom["attributes"]["datetime"]]);
+        }
+
+        return $atom;
     }
 }

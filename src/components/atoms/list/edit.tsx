@@ -5,13 +5,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, SelectControl, ToggleControl, TextControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface ListAttributes extends Partial<BaseAttributes> {
   grid: boolean;
@@ -88,7 +88,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/list" attributes={attributes} />
+      <Preview block="wpc/list" attributes={attributes} />
     </BlockWrapper>
   );
 }

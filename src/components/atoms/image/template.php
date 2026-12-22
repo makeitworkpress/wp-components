@@ -7,7 +7,7 @@
  */
 defined("ABSPATH") or die("Go eat veggies!");
 
-$args = $atom["schema"] ? ["itemprop" => "image"] : [];
+$args = [];
 $image = $atom["image"];
 
 if (is_numeric($image)) {

@@ -45,6 +45,7 @@ class Boot
             "js" => true, // Load standard js
             "language" => "wp-components", // The default language domain
             "maps" => "", // The API key for Google Maps. Maps using MapLibre (OpenStreetMap) don't need a key.
+            "schema" => true, // Outputs the structured data of components as JSON-LD, see Schema
             "scrollreveal" => true, // Loads the scrollreveal JS when components appear. Use 'always' to load it on every page, false to never load it.
             "tinyslider" => true, // Loads the slider js and css when a slider is used. Use 'always' to load it on every page, false to never load it.
         ]);
@@ -71,6 +72,9 @@ class Boot
 
         // Load our functions
         require_once WP_COMPONENTS_PATH . "includes/functions.php";
+
+        // Collects the structured data of components and outputs it as JSON-LD
+        Schema::init((bool) $this->configurations["schema"]);
 
         // Register Hooks
         $this->hook();

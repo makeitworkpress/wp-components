@@ -6,6 +6,7 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
@@ -13,7 +14,6 @@ const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, ToggleControl, TextControl, SelectControl, RangeControl } =
   wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface SliderAttributes extends Partial<BaseAttributes> {
   options: {
@@ -97,7 +97,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
           initialOpen={false}
         >
           <ToggleControl
-            label={__("Enable Schema Markup", "wp-components")}
+            label={__("Add to Structured Data (JSON-LD)", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
           />
@@ -126,7 +126,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/slider" attributes={attributes} />
+      <Preview block="wpc/slider" attributes={attributes} />
     </BlockWrapper>
   );
 }

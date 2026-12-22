@@ -24,7 +24,7 @@ class Copyright extends Component
     public static $atts = [
         "copyright" => ["type" => "string", "default" => "©"],
         "date" => ["type" => "string", "default" => ""], // Defaults to the current year
-        "itemtype" => ["type" => "string", "default" => "http://schema.org/Organization"],
+        "itemtype" => ["type" => "string", "default" => "http://schema.org/Organization"], // Deprecated: microdata is no longer used, see Schema
         "name" => ["type" => "string", "default" => ""],
     ];
 

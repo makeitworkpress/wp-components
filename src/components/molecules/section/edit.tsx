@@ -6,13 +6,14 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  InnerBlocksArea,
+  saveInnerBlocks,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, ToggleControl, TextControl, SelectControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface SectionAttributes extends Partial<BaseAttributes> {
   atoms: Array<{ atom: string; properties: object }>;
@@ -32,9 +33,16 @@ interface EditProps {
   setAttributes: (attrs: Partial<SectionAttributes>) => void;
 }
 
+export const save = saveInnerBlocks;
+
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { container, custom_action, grid, grid_gap, tag, scroll, video } =
+  const { align, atoms, columns, container, custom_action, grid, grid_gap, height, molecules, tag, scroll, video } =
     attributes;
+  const legacy = [atoms, columns, molecules].some((value) => Array.isArray(value) && value.length > 0);
+  const classes = ["molecule", "molecule-section"]
+    .concat(align ? [`components-${align}-align`] : [])
+    .concat(height ? [`components-${height}-height`] : [])
+    .join(" ");
 
   return (
     <BlockWrapper>
@@ -112,7 +120,15 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/section" attributes={attributes} />
+      <InnerBlocksArea
+        block="wpc/section"
+        attributes={attributes}
+        legacy={legacy}
+        className={classes}
+        areaClassName="molecule-section-components"
+        container={container}
+        tagName={tag || "section"}
+      />
     </BlockWrapper>
   );
 }

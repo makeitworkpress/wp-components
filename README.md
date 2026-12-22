@@ -48,6 +48,7 @@ $components = new MakeitWorkPress\WP_Components\Boot( ['css' => false, 'js' => f
 | `js`           | `true`            | Loads the component scripts (`wpc-js`) and localizes the `wpc` object |
 | `language`     | `'wp-components'` | Text domain, available as `WP_COMPONENTS_LANGUAGE` |
 | `maps`         | `''`              | Google Maps API key. Registers `google-maps-js` when set. Maps of the `maplibre` type don't need a key |
+| `schema`       | `true`            | Outputs the structured data of components as JSON-LD (new in 2.0). See [Structured data](#structured-data) |
 | `scrollreveal` | `true`            | Loads ScrollReveal (`scrollreveal-js`) only on pages with components that use `appear`. `'always'` loads it on every page, `false` never |
 | `tinyslider`   | `true`            | Loads tiny-slider (`tinyslider-js`, `tinyslider-css`) only on pages with a slider. `'always'` loads it on every page, `false` never |
 
@@ -150,6 +151,44 @@ When `blocks` is enabled, each component (except `callback` and `string`) is reg
 * Block properties come from post content, so they **are sanitized** against the schema of the component, including nested components (for instance the atoms inside a header).
 * The editor script for each block is `public/blocks/wpc-{component}-edit.min.js` with handle `wpc-{component}-edit`.
 * Block settings can be changed with the `components_block_settings` filter.
+* The header, footer and section blocks contain inner blocks, which are displayed where the atoms of the molecule are displayed: the main row of the header, the socket of the footer and the components of the section. New blocks start with a logo and menu (header) or a copyright notice (footer). Atoms, columns, molecules and sidebars set through the attributes are still rendered, and shown as preview above the inner blocks in the editor.
+* Blocks that display the data of the current post, such as the title, date or content, show a placeholder in the editor when there is no post to display, such as in the templates of the site editor.
+* Within block themes, the header can be placed in a template part. The scripts and styles of fixed and transparent headers take the wrapper of the template part into account.
+
+&nbsp;
+## Structured data
+Components describe the data they display as [schema.org](https://schema.org) structured data in JSON-LD. Microdata is no longer used (see [Upgrading from 1.x](#upgrading-from-1x)). All data is collected into one graph, which is printed as `<script type="application/ld+json" class="components-schema">` in `wp_footer`. Components with the `schema` property set to `false` don't add data.
+
+| Component | Structured data |
+| --------- | --------------- |
+| `title`, `date`, `author`, `image`, `description`, `termlist`, `rate`, `video` | Properties of the post they display, on singular pages and within loops: `headline`, `datePublished` (or `dateModified`, if the date has the attribute `itemprop` `dateModified`), `author`, `image` (the featured image), `description` (on singular pages), the terms (such as `keywords` for tags and `genre` for categories), `aggregateRating` (visitor ratings) and `video`. |
+| `logo` | The organization of the site (`#organization`), with its name, url and logo. A logo with the attribute `itemtype` `http://schema.org/Person` describes a person. |
+| `breadcrumbs` | A `BreadcrumbList` (`#breadcrumb` on the current url). |
+| `posts` | An `ItemList` with the url and title of each post. The atoms within the posts don't describe the posts themselves. |
+| `video` | A `VideoObject`, when a `name` is set. Outside posts, the video is added as a separate node. |
+
+The `content`, `copyright`, `header`, `footer`, `menu`, `sidebar` and `slider` components don't add structured data.
+
+Each post is one node, with the `@id` `{permalink}#post` and the type `CreativeWork` by default. Themes and plugins can add data with the `Schema` class:
+
+```php
+use MakeitWorkPress\WP_Components\Schema;
+
+// Describe the main post as a BlogPosting that belongs to the webpage
+add_filter( 'components_schema_post', function( $node, $post ) {
+    if( is_singular('post') && get_queried_object_id() === $post->ID ) {
+        $node['@type'] = 'BlogPosting';
+        $node['mainEntityOfPage'] = Schema::reference( Schema::current_url() . '#webpage' );
+    }
+    return $node;
+}, 10, 2 );
+
+// Add a node, or add properties to an existing node with the same @id
+Schema::add( ['@id' => Schema::current_url() . '#webpage', '@type' => 'WebPage', 'url' => Schema::current_url()] );
+Schema::post( get_the_ID(), ['wordCount' => 1200] );
+```
+
+Nodes with the same `@id` are merged: existing values are kept and lists are combined. `Schema::get()`, `Schema::get_nodes()` and `Schema::remove()` give access to the graph. Structured data is not collected in the admin, for ajax requests, feeds and REST requests (such as block editor previews).
 
 &nbsp;
 ## Hooks
@@ -177,6 +216,10 @@ When `blocks` is enabled, each component (except `callback` and `string`) is reg
 | `components_rate_range` | `['min' => 0, 'max' => 5], $post_id` | Rating range used when the range sent by the browser can't be verified (new in 2.0) |
 | `components_rate_throttle` | `DAY_IN_SECONDS, $post_id` | Seconds before the same visitor can rate a post again. `0` disables it (new in 2.0) |
 | `components_ajax_search_max_number` | `20` | Maximum number of ajax search results (new in 2.0) |
+| `components_schema_enabled` | `bool` | Whether structured data is collected and printed (new in 2.0) |
+| `components_schema_graph` | `$nodes` | The nodes of the JSON-LD graph, before they are printed (new in 2.0) |
+| `components_schema_post` | `$node, $post` | The `@id`, `@type` and `url` of the node of a post. Return `false` to leave the post out of the structured data (new in 2.0) |
+| `components_schema_publisher_type` | `$type` | The type of the organization described by the logo, `Organization` or `Person` (new in 2.0) |
 
 ### Actions
 | Action | Description |
@@ -197,7 +240,8 @@ When `blocks` is enabled, each component (except `callback` and `string`) is reg
 ## Security
 * Properties passed through PHP are trusted and not sanitized. Templates escape their output (`esc_attr`, `esc_url`, `tag_escape`, and `wp_kses_post` for texts that may contain inline HTML such as icons). HTML generated by WordPress (menus, images, pagination, content) and HTML properties such as `content`, `form` and `string` are output as given.
 * Block properties are sanitized against the schema of the component. In addition, for blocks:
-  * `attributes` only accepts `class`, `data`, `dir`, `download`, `href`, `id`, `itemid`, `itemprop`, `itemref`, `itemscope`, `itemtype`, `lang`, `rel`, `role`, `style`, `tabindex`, `target`, `title`, `aria-*` and `data-*`. Schema.org microdata keeps working.
+  * `attributes` only accepts `class`, `data`, `dir`, `download`, `href`, `id`, `itemid`, `itemprop`, `itemref`, `itemscope`, `itemtype`, `lang`, `rel`, `role`, `style`, `tabindex`, `target`, `title`, `aria-*` and `data-*`. Microdata attributes are only kept on components that never described structured data, as the others use JSON-LD.
+  * The inner blocks of the header, footer and section blocks are rendered by WordPress, and can't be set through the attributes.
   * Properties with a fixed set of options (`enum`), such as the `tag` of the title, description and section blocks and the `title_tag` of the list block, must be one of these options. Other values are replaced by the default.
   * Blocks, and the atoms and molecules nested within blocks (such as in a section, header, footer or slider), can only render components that are available as block. The PHP-only `callback` and `string` atoms are not rendered in blocks.
   * The menu block only passes `after`, `before`, `container`, `container_aria_label`, `container_class`, `container_id`, `depth`, `item_spacing`, `link_after`, `link_before`, `menu`, `menu_class`, `menu_id` and `theme_location` to `wp_nav_menu()`. Arguments such as `walker`, `fallback_cb` and `items_wrap` are only available through PHP.
@@ -224,7 +268,9 @@ The PHP API, helper functions, hooks, script handles and localized data are the 
 * Templates moved from `src/components/{type}s/{name}.php` to `src/components/{type}s/{name}/template.php`. If you override templates through `components_{type}_path`, your custom paths keep working. Code that builds the default path itself must be updated.
 * In templates, `$atom` / `$molecule` still contains all properties, and the rendered attribute string is available as `$attributes`.
 * Components are registered as blocks. Disable this with `['blocks' => false]`.
-* Bug fixes that change output: breadcrumb positions increment, the termlist `genre` itemprop is set, falsy legacy camelCase values (such as `blogSchema => false`) are respected, and the posts molecule doesn't output an empty content wrapper.
+* **Structured data is output as JSON-LD instead of microdata.** Components no longer output `itemprop`, `itemscope` and `itemtype` attributes or `<meta>` tags with structured data; these attributes are also removed when they are passed in the `attributes` property of components that described structured data. The data is printed as one JSON-LD graph in `wp_footer`, see [Structured data](#structured-data). Styles that target microdata attributes, such as `[itemprop="name"]`, must be updated. The breadcrumbs keep their list markup, and the copyright year and holder have the classes `atom-copyright-year`, `atom-copyright-holder` and `atom-copyright-name`. The `blog_schema`, `logo`, `organization` and `publisher` post properties of the posts molecule, the `author`, `author_type` and `reviewed` properties of the rate atom, the `itemtype` property of the copyright atom and the `schema` property of the content atom and slider molecule are no longer used. Disable the structured data with `['schema' => false]`.
+* The logo atom uses the custom logo of the site when its `default` is empty or `0`, such as the default of its block attribute. Logo blocks of a site without a logo display the site title.
+* Bug fixes that change output: falsy legacy camelCase values (such as `blogSchema => false`) are respected, and the posts molecule doesn't output an empty content wrapper.
 * Errors for unknown components are only displayed when `WP_DEBUG` is enabled. The `components_error` action is always fired.
 * Template output is escaped. Text properties keep inline HTML allowed by `wp_kses_post`, but other markup (such as inline `<svg>` or `<script>`) in labels and titles is removed.
 * The global javascript variables of the map, slider and posts molecules are set as `window["id"] = ...` with hex-escaped JSON. The posts variable only contains `ajax`, `filter`, `infinite`, `query_args` and `view` instead of the full molecule and query.

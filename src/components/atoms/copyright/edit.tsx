@@ -5,13 +5,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface CopyrightAttributes extends Partial<BaseAttributes> {
   copyright: string;
@@ -58,7 +58,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/copyright" attributes={attributes} />
+      <Preview block="wpc/copyright" attributes={attributes} />
     </BlockWrapper>
   );
 }

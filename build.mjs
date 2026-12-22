@@ -12,6 +12,7 @@ const isWatch = process.argv.includes("--watch");
 /**
  * Each src/components/{atoms|molecules}/{name}/edit.tsx becomes public/blocks/wpc-{name}-edit.min.js.
  * The entry is a generated (virtual) module, which registers the block on the client as wpc/{name}.
+ * An edit.tsx can export a save function, such as for blocks with inner blocks.
  * The block settings (title, attributes, category...) are registered in PHP and merged in by WordPress.
  */
 const editFiles = glob.sync("src/components/*/*/edit.tsx").sort();
@@ -30,12 +31,14 @@ const blockEntryPlugin = {
 
     build.onLoad({ filter: /.*/, namespace: "wpc-block" }, (args) => {
       const file = editFiles.find((editFile) => path.basename(path.dirname(editFile)) === args.path);
+      // Blocks with inner blocks export a save function that saves them, the others are rendered on the server only
+      const hasSave = /export const save\b/.test(fs.readFileSync(file, "utf8"));
       return {
         contents: [
-          `import Edit from ${JSON.stringify(path.resolve(__dirname, file))};`,
+          `import Edit${hasSave ? ", { save }" : ""} from ${JSON.stringify(path.resolve(__dirname, file))};`,
           `const { registerBlockType, getBlockType } = window.wp.blocks;`,
           `if (!getBlockType("wpc/${args.path}")) {`,
-          `  registerBlockType("wpc/${args.path}", { edit: Edit, save: () => null });`,
+          `  registerBlockType("wpc/${args.path}", { edit: Edit, save: ${hasSave ? "save" : "() => null"} });`,
           `}`,
         ].join("\n"),
         loader: "tsx",

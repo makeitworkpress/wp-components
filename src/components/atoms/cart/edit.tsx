@@ -5,13 +5,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, ToggleControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface CartAttributes extends Partial<BaseAttributes> {
   cart: boolean;
@@ -57,7 +57,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/cart" attributes={attributes} />
+      <Preview block="wpc/cart" attributes={attributes} />
     </BlockWrapper>
   );
 }

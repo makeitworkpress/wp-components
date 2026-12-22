@@ -5,13 +5,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, SelectControl, ToggleControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface ContentAttributes extends Partial<BaseAttributes> {
   content: string;
@@ -44,7 +44,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             onChange={(value: string) => setAttributes({ type: value })}
           />
           <ToggleControl
-            label={__("Enable Schema Markup", "wp-components")}
+            label={__("Add to Structured Data (JSON-LD)", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
           />
@@ -56,7 +56,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/content" attributes={attributes} />
+      <Preview block="wpc/content" attributes={attributes} />
     </BlockWrapper>
   );
 }

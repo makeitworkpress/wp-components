@@ -36,8 +36,6 @@ if (!wp_script_is('tinyslider-js') && apply_filters('components_slider_script', 
             $slide_atts = isset($slide['attributes']) ? $slide['attributes'] : [];
             $slide_atts = wp_parse_args($slide_atts, [
                 'class' => '',
-                'itemscope' => $molecule['schema'] ? 'itemscope' : false,
-                'itemtype' => $molecule['schema'] ? 'http://www.schema.org/CreativeWork' : false,
             ]);
             $slide_atts['class'] .= ' molecule-slide-wrapper';
 

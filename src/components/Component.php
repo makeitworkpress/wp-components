@@ -34,6 +34,13 @@ abstract class Component
     public static $requires_post = false;
 
     /**
+     * Whether the block supports inner blocks, such as the header, footer and section. The rendered inner blocks are available
+     * in the template as the inner_blocks property, and are displayed where the atoms of the component are displayed.
+     * @access public
+     */
+    public static $inner_blocks = false;
+
+    /**
      * Contains the component-specific attributes, defined in child classes.
      * Uses the register_block_type attributes format: ['key' => ['type' => 'string', 'default' => '']].
      * Additional (internal) schema keys, stripped before block registration:
@@ -258,6 +265,29 @@ abstract class Component
     protected function prepare_attributes(array $props): array
     {
         return $props;
+    }
+
+    /**
+     * Removes the schema.org microdata attributes (itemprop, itemscope and itemtype) from the main element.
+     * Components describe their data as JSON-LD instead, see Schema. The removed attributes are returned, so components can
+     * still use what a developer passed as microdata, such as the itemtype of a logo or the itemprop dateModified of a date.
+     *
+     * @param array $props The properties of the component, passed by reference
+     *
+     * @return array The removed attributes, as name => value
+     */
+    protected function extract_microdata(array &$props): array
+    {
+        $microdata = [];
+
+        foreach (["itemprop", "itemscope", "itemtype"] as $name) {
+            if (isset($props["attributes"][$name])) {
+                $microdata[$name] = $props["attributes"][$name];
+                unset($props["attributes"][$name]);
+            }
+        }
+
+        return $microdata;
     }
 
     /**

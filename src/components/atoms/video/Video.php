@@ -2,6 +2,7 @@
 namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Schema;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -24,7 +25,7 @@ class Video extends Component
         "description" => ["type" => "string", "default" => ""], // The schematic description for the video
         "name" => ["type" => "string", "default" => ""], // The schematic name for the video
         "placer" => ["type" => "string", "default" => "atom-video-placer"], // The container class for the video, uses the 56.25% padding rule to make the video responsive
-        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "schema" => ["type" => "boolean", "default" => true], // Adds the video as VideoObject to the structured data (JSON-LD), with the name, description, date and thumbnail
         "thumbnail" => ["type" => "string", "default" => "", "url" => true], // The schematic thumbnail url for the video
         "video" => ["type" => "string", "default" => "", "url" => true], // An embed code for a video, a video html tag or a video url
         "video_height" => ["type" => ["string", "integer"], "default" => ""],
@@ -33,6 +34,26 @@ class Video extends Component
 
     protected function prepare_attributes(array $atom): array
     {
+        $this->extract_microdata($atom);
+
+        // A video is described if it has a name. It belongs to the post on singular pages and within loops.
+        if ($atom["schema"] && $atom["name"]) {
+            $video = [
+                "@type" => "VideoObject",
+                "name" => wp_strip_all_tags((string) $atom["name"]),
+                "description" => wp_strip_all_tags((string) $atom["description"]),
+                "uploadDate" => (string) $atom["date"],
+                "thumbnailUrl" => (string) $atom["thumbnail"],
+                "contentUrl" => is_string($atom["video"]) && strpos($atom["video"], "http") === 0 ? esc_url_raw($atom["video"]) : "",
+            ];
+
+            if (Schema::is_post_context()) {
+                Schema::post(null, ["video" => [$video]]);
+            } else {
+                Schema::add($video);
+            }
+        }
+
         // Format video if it's just a URL
         if (is_string($atom["video"]) && strpos($atom["video"], "http") === 0) {
             $height = $atom["video_height"] ? ' height="' . intval($atom["video_height"]) . '"' : "";
@@ -41,6 +62,6 @@ class Video extends Component
             $atom["placer"] = "atom-video-wp";
         }
 
-        return $this->default_attributes($atom, ["itemprop" => "video"], (bool) $atom["schema"]);
+        return $atom;
     }
 }

@@ -57,10 +57,8 @@ class Menu extends Component
             $atom["args"] = self::sanitize_block_args(is_array($atom["args"]) ? $atom["args"] : []);
         }
 
-        $atom = $this->default_attributes($atom, [
-            "itemtype" => "http://schema.org/SiteNavigationElement",
-            "itemscope" => "itemscope",
-        ]);
+        // Navigation is not described as structured data, as search engines don't use it
+        $this->extract_microdata($atom);
 
         if ($atom["collapse"]) {
             $atom["attributes"]["class"] .= " atom-menu-collapse";

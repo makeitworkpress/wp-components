@@ -6,13 +6,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, ToggleControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface TermlistAttributes extends Partial<BaseAttributes> {
   id: number;
@@ -36,11 +36,11 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
           initialOpen={true}
         >
           <ToggleControl
-            label={__("Enable Schema Markup", "wp-components")}
+            label={__("Add to Structured Data (JSON-LD)", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
             help={__(
-              "Add Schema.org microdata for categories and tags",
+              "Adds the categories and tags to the structured data (JSON-LD) of the post",
               "wp-components",
             )}
           />
@@ -52,7 +52,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/termlist" attributes={attributes} />
+      <Preview block="wpc/termlist" attributes={attributes} />
     </BlockWrapper>
   );
 }

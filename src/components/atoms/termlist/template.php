@@ -31,9 +31,7 @@ if (!$has_terms) {
 <div <?php echo $attributes; ?>>
     <?php foreach ($atom["taxonomies"] as $taxonomy => $properties) { ?>
         <?php if (!empty($properties["list"])) { ?>
-            <div class="atom-termlist-item entry-<?php echo esc_attr($taxonomy); ?>" <?php if (!empty($properties["schema"]) && $atom["schema"]) {
-                echo 'itemprop="' . esc_attr($properties["schema"]) . '"';
-            } ?>>
+            <div class="atom-termlist-item entry-<?php echo esc_attr($taxonomy); ?>">
                 <?php if (!empty($properties["icon"])) { ?>
                     <i class="<?php echo esc_attr($properties["icon"]); ?> hvr-icon"></i>
                 <?php } ?>

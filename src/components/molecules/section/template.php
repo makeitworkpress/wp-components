@@ -47,7 +47,7 @@ $tag = esc_attr($molecule['tag']);
             </div>
         <?php } ?>
 
-        <?php if ($molecule['molecules'] || $molecule['atoms']) { ?>
+        <?php if ($molecule['molecules'] || $molecule['atoms'] || !empty($molecule['inner_blocks'])) { ?>
             <div class="molecule-section-components">
         <?php } ?>
 
@@ -61,9 +61,14 @@ $tag = esc_attr($molecule['tag']);
                 foreach ($molecule['atoms'] as $atom) {
                     MakeitWorkPress\WP_Components\Build::nested($atom);
                 }
+
+                // The inner blocks of the block, rendered by WordPress
+                if (!empty($molecule['inner_blocks'])) {
+                    echo $molecule['inner_blocks'];
+                }
             ?>
 
-        <?php if ($molecule['molecules'] || $molecule['atoms']) { ?>
+        <?php if ($molecule['molecules'] || $molecule['atoms'] || !empty($molecule['inner_blocks'])) { ?>
             </div>
         <?php } ?>
 

@@ -6,13 +6,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl, RangeControl, ToggleControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface RateAttributes extends Partial<BaseAttributes> {
   author: string;
@@ -33,7 +33,7 @@ interface EditProps {
 }
 
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { author, author_type, max, min, rate, reviewed, schema, value } =
+  const { max, min, rate, schema, value } =
     attributes;
 
   return (
@@ -74,36 +74,14 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         </PanelBody>
 
         <PanelBody
-          title={__("Schema Settings", "wp-components")}
+          title={__("Structured Data", "wp-components")}
           initialOpen={false}
         >
           <ToggleControl
-            label={__("Enable Schema.org Markup", "wp-components")}
+            label={__("Add to Structured Data (JSON-LD)", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
           />
-          {schema && (
-            <>
-              <TextControl
-                label={__("Author Name", "wp-components")}
-                value={author}
-                onChange={(value: string) => setAttributes({ author: value })}
-              />
-              <TextControl
-                label={__("Author Type", "wp-components")}
-                value={author_type}
-                onChange={(value: string) =>
-                  setAttributes({ author_type: value })
-                }
-                placeholder="http://schema.org/Person"
-              />
-              <TextControl
-                label={__("Item Reviewed", "wp-components")}
-                value={reviewed}
-                onChange={(value: string) => setAttributes({ reviewed: value })}
-              />
-            </>
-          )}
         </PanelBody>
 
         <BaseAttributesPanel
@@ -112,7 +90,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/rate" attributes={attributes} />
+      <Preview block="wpc/rate" attributes={attributes} />
     </BlockWrapper>
   );
 }

@@ -6,13 +6,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl, SelectControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface ButtonAttributes extends Partial<BaseAttributes> {
   attributes: {
@@ -142,7 +142,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/button" attributes={attributes} />
+      <Preview block="wpc/button" attributes={attributes} />
     </BlockWrapper>
   );
 }

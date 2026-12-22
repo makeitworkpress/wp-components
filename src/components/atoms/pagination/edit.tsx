@@ -6,13 +6,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl, SelectControl, RangeControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface PaginationAttributes extends Partial<BaseAttributes> {
   format: string;
@@ -82,7 +82,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/pagination" attributes={attributes} />
+      <Preview block="wpc/pagination" attributes={attributes} />
     </BlockWrapper>
   );
 }

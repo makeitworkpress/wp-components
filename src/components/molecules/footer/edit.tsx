@@ -6,13 +6,14 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  InnerBlocksArea,
+  saveInnerBlocks,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, ToggleControl, TextControl, SelectControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface FooterAttributes extends Partial<BaseAttributes> {
   atoms: Array<{ atom: string; properties: object }>;
@@ -27,8 +28,11 @@ interface EditProps {
   setAttributes: (attrs: Partial<FooterAttributes>) => void;
 }
 
+export const save = saveInnerBlocks;
+
 export default function Edit({ attributes, setAttributes }: EditProps) {
-  const { container, grid_gap, video } = attributes;
+  const { atoms, container, grid_gap, sidebars, video } = attributes;
+  const legacy = (Array.isArray(atoms) && atoms.length > 0) || (!!sidebars && Object.keys(sidebars).length > 0);
 
   return (
     <BlockWrapper>
@@ -67,7 +71,16 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/footer" attributes={attributes} />
+      <InnerBlocksArea
+        block="wpc/footer"
+        attributes={attributes}
+        legacy={legacy}
+        className="molecule molecule-footer"
+        areaClassName="molecule-footer-socket"
+        container={container}
+        tagName="footer"
+        template={[["wpc/copyright", { float: "left" }]]}
+      />
     </BlockWrapper>
   );
 }

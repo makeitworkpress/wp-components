@@ -5,13 +5,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl, RangeControl, ToggleControl, SelectControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface MapAttributes extends Partial<BaseAttributes> {
   center: { lat: string; lng: string };
@@ -122,7 +122,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/map" attributes={attributes} />
+      <Preview block="wpc/map" attributes={attributes} />
     </BlockWrapper>
   );
 }

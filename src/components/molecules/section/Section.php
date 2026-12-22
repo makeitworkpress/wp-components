@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Section extends Component
 {
+    public static $inner_blocks = true;
+
     public static $block = [
         "name" => "wpc/section",
         "title" => "Section",

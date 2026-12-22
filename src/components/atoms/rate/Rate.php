@@ -3,6 +3,7 @@ namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Ajax;
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Schema;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -21,15 +22,15 @@ class Rate extends Component
     ];
 
     public static $atts = [
-        "author" => ["type" => "string", "default" => ""],
-        "author_type" => ["type" => "string", "default" => "http://schema.org/Person"],
+        "author" => ["type" => "string", "default" => ""], // Deprecated: was the author in the microdata
+        "author_type" => ["type" => "string", "default" => "http://schema.org/Person"], // Deprecated: was the type of the author in the microdata
         "count" => ["type" => ["integer", "string", "null"], "default" => null], // Defaults to the stored rating count of the post
         "id" => ["type" => ["integer", "string", "null"], "default" => null], // The id for the given post. Defaults to the current post
         "max" => ["type" => "integer", "default" => 5],
         "min" => ["type" => "integer", "default" => 0],
         "rate" => ["type" => "boolean", "default" => true], // Allows visitors to rate
-        "reviewed" => ["type" => "string", "default" => ""], // The title for the item reviewed
-        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not. Also removes schematic attributes
+        "reviewed" => ["type" => "string", "default" => ""], // Deprecated: was the title of the reviewed item in the microdata
+        "schema" => ["type" => "boolean", "default" => true], // Adds the visitor rating as aggregateRating to the structured data (JSON-LD) of the post
         "value" => ["type" => ["number", "string", "null"], "default" => null], // Defaults to the stored rating of the post
     ];
 
@@ -54,10 +55,22 @@ class Rate extends Component
             $atom["attributes"]["data"]["verify"] = Ajax::rate_range_nonce((int) $atom["id"], (int) $atom["min"], (int) $atom["max"]);
         }
 
-        return $this->default_attributes($atom, [
-            "itemprop" => "aggregateRating",
-            "itemscope" => "itemscope",
-            "itemtype" => "http://schema.org/AggregateRating",
-        ], (bool) $atom["schema"]);
+        $microdata = $this->extract_microdata($atom);
+        $aggregate = !isset($microdata["itemtype"]) || preg_match("#schema\.org/AggregateRating$#", (string) $microdata["itemtype"]);
+
+        // Only ratings by visitors (an aggregate rating) of the post itself are added, and only if the post has been rated
+        if ($atom["schema"] && $aggregate && (int) $atom["count"] > 0 && Schema::is_post_context($atom["id"])) {
+            Schema::post($atom["id"], [
+                "aggregateRating" => [
+                    "@type" => "AggregateRating",
+                    "ratingValue" => (float) $atom["value"],
+                    "bestRating" => (int) $atom["max"],
+                    "worstRating" => (int) $atom["min"],
+                    "ratingCount" => (int) $atom["count"],
+                ],
+            ]);
+        }
+
+        return $atom;
     }
 }

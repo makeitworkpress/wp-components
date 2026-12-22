@@ -2,6 +2,7 @@
 namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Schema;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -21,7 +22,7 @@ class Termlist extends Component
 
     public static $atts = [
         "id" => ["type" => "integer", "default" => 0], // The post id. Defaults to the current post
-        "schema" => ["type" => "boolean", "default" => true], // Whether to incorporate schema.org microdata or not
+        "schema" => ["type" => "boolean", "default" => true], // Adds the terms to the structured data (JSON-LD) of the post, with the schema property of each taxonomy
         "taxonomies" => ["type" => "object", "default" => []], // Format: 'category' => ['after' => '', 'before' => '', 'icon' => '', 'schema' => 'genre', 'seperator' => ', ']
     ];
 
@@ -59,6 +60,17 @@ class Termlist extends Component
                     "schema" => $schema,
                     "seperator" => ", ",
                 ];
+            }
+        }
+
+        // The terms are added to the post with the property set for their taxonomy, such as keywords for tags
+        if ($atom["schema"] && Schema::is_post_context($atom["id"])) {
+            foreach ($atom["taxonomies"] as $taxonomy => $properties) {
+                $terms = !empty($properties["schema"]) ? get_the_terms($atom["id"], $taxonomy) : [];
+
+                if ($terms && !is_wp_error($terms)) {
+                    Schema::post($atom["id"], [(string) $properties["schema"] => implode(", ", wp_list_pluck($terms, "name"))]);
+                }
             }
         }
 

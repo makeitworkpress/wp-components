@@ -12,9 +12,6 @@ $image_rounded = $atom["image_rounded"] ? "components-rounded" : "";
             <a class="url fn vcard" href="<?php echo esc_url($atom["url"]); ?>" rel="author">
                 <?php echo $atom["avatar"]; ?>
             </a>
-            <?php if ($atom["schema"]) { ?>
-                <meta itemprop="name" content="<?php echo esc_attr($atom["name"]); ?>" />
-            <?php } ?>
         </figure>
     <?php } ?>
 
@@ -22,11 +19,11 @@ $image_rounded = $atom["image_rounded"] ? "components-rounded" : "";
         <div class="atom-author-description components-<?php echo esc_attr($atom["image_float"]); ?>-float">
 
             <?php if ($atom["name"]) { ?>
-                <h4 <?php if ($atom["schema"]) { ?>itemprop="name"<?php } ?>><?php echo wp_kses_post($atom["prepend"] . $atom["name"]); ?></h4>
+                <h4><?php echo wp_kses_post($atom["prepend"] . $atom["name"]); ?></h4>
             <?php } ?>
 
             <?php if ($atom["job_title"]) { ?>
-                <p <?php if ($atom["schema"]) { ?>itemprop="jobTitle"<?php } ?>><?php echo wp_kses_post($atom["job_title"]); ?></p>
+                <p><?php echo wp_kses_post($atom["job_title"]); ?></p>
             <?php } ?>
 
             <?php if ($atom["description"]) { ?>

@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Footer extends Component
 {
+    public static $inner_blocks = true;
+
     public static $block = [
         "name" => "wpc/footer",
         "title" => "Footer",
@@ -39,9 +41,8 @@ class Footer extends Component
 
     protected function prepare_attributes(array $molecule): array
     {
-        return $this->default_attributes($molecule, [
-            "itemscope" => "itemscope",
-            "itemtype" => "http://schema.org/WPFooter",
-        ]);
+        $this->extract_microdata($molecule);
+
+        return $molecule;
     }
 }

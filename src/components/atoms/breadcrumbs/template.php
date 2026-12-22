@@ -17,22 +17,38 @@ if (is_front_page() || (is_home() && $page != get_option("page_for_posts"))) {
 }
 
 $breadcrumbs = MakeitWorkPress\WP_Components\Components\Atoms\Breadcrumbs::get_breadcrumbs($atom);
-$position = 2; ?>
+
+if ($atom["schema"]) {
+    $items = [["@type" => "ListItem", "position" => 1, "name" => wp_strip_all_tags($atom["home"]), "item" => get_home_url(null, "/")]];
+
+    foreach ($breadcrumbs as $breadcrumb) {
+        $items[] = [
+            "@type" => "ListItem",
+            "position" => count($items) + 1,
+            "name" => wp_strip_all_tags($breadcrumb["title"] ?? ""),
+            "item" => $breadcrumb["url"] ?? "",
+        ];
+    }
+
+    MakeitWorkPress\WP_Components\Schema::add([
+        "@id" => MakeitWorkPress\WP_Components\Schema::current_url() . "#breadcrumb",
+        "@type" => "BreadcrumbList",
+        "itemListElement" => $items,
+    ]);
+} ?>
 <nav <?php echo $attributes; ?>>
-    <ol itemscope="itemscope" itemtype="http://schema.org/BreadcrumbList">
-        <li itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
-            <a itemprop="item" href="<?php echo esc_url(get_home_url()); ?>">
-                <span itemprop="name"><?php echo wp_kses_post($atom["home"]); ?></span>
+    <ol>
+        <li>
+            <a href="<?php echo esc_url(get_home_url()); ?>">
+                <span><?php echo wp_kses_post($atom["home"]); ?></span>
             </a>
-            <meta itemprop="position" content="1" />
         </li>
         <?php foreach ($breadcrumbs as $breadcrumb) { ?>
-            <li itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+            <li>
                 <span class="atom-breadcrumbs-seperator"><?php echo wp_kses_post($atom["seperator"]); ?></span>
-                <a itemprop="item" href="<?php echo esc_url($breadcrumb["url"] ?? ""); ?>">
-                    <span itemprop="name"><?php echo wp_kses_post($breadcrumb["title"] ?? ""); ?></span>
+                <a href="<?php echo esc_url($breadcrumb["url"] ?? ""); ?>">
+                    <span><?php echo wp_kses_post($breadcrumb["title"] ?? ""); ?></span>
                 </a>
-                <meta itemprop="position" content="<?php echo intval($position++); ?>" />
             </li>
         <?php } ?>
     </ol>

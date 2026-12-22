@@ -61,22 +61,32 @@ if ($molecule['infinite']) {
 // Post class initial
 $post_class = isset($molecule['post_properties']['attributes']['class']) ? $molecule['post_properties']['attributes']['class'] : '';
 
-// Remove schemas if disabled
-if (!$molecule['schema']) {
-    unset($molecule['post_properties']['attributes']['itemprop']);
-    unset($molecule['post_properties']['attributes']['itemscope']);
-    unset($molecule['post_properties']['attributes']['itemtype']);
+/**
+ * The posts are described as one list (ItemList) in the structured data, so the atoms within the posts don't describe them.
+ * Microdata for the posts, which may be passed as attributes, is no longer used.
+ */
+unset($molecule['post_properties']['attributes']['itemprop']);
+unset($molecule['post_properties']['attributes']['itemscope']);
+unset($molecule['post_properties']['attributes']['itemtype']);
 
-    if (isset($molecule['post_properties']['content_atoms']['content'])) {
-        $molecule['post_properties']['content_atoms']['content']['properties']['schema'] = false;
-    }
-    if (isset($molecule['post_properties']['header_atoms']['title'])) {
-        $molecule['post_properties']['header_atoms']['title']['properties']['schema'] = false;
-    }
-    if (isset($molecule['post_properties']['image']) && $molecule['post_properties']['image']) {
-        $molecule['post_properties']['image']['schema'] = false;
+foreach (['header_atoms', 'content_atoms', 'footer_atoms'] as $atoms) {
+    if (!empty($molecule['post_properties'][$atoms]) && is_array($molecule['post_properties'][$atoms])) {
+        foreach ($molecule['post_properties'][$atoms] as $name => $atom) {
+            if (is_array($atom)) {
+                $molecule['post_properties'][$atoms][$name]['properties']['schema'] = false;
+                unset($molecule['post_properties'][$atoms][$name]['properties']['attributes']['itemprop']);
+            }
+        }
     }
 }
+
+if (isset($molecule['post_properties']['image']) && is_array($molecule['post_properties']['image'])) {
+    $molecule['post_properties']['image']['schema'] = false;
+}
+
+// The items of the list, numbered from the first post of the current page
+$schema_items = [];
+$schema_position = max(0, (int) $molecule['query']->get('paged') - 1) * max(0, (int) $molecule['query']->get('posts_per_page'));
 
 $key = 0;
 ?>
@@ -121,25 +131,14 @@ $key = 0;
 
                 <article <?php echo $post_attributes; ?>>
 
-                    <?php if ($molecule['schema'] && $molecule['post_properties']['blog_schema']) { ?>
-                        <span class="components-structured-data" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person">
-                            <meta itemprop="name" content="<?php the_author(); ?>">
-                        </span>
-                        <span class="components-structured-data" itemprop="publisher" itemscope="itemscope" itemtype="http://schema.org/Organization">
-                            <span itemprop="logo" itemscope="itemscope" itemtype="http://schema.org/ImageObject">
-                                <?php if (strpos($molecule['post_properties']['logo'], '.svg')) { ?>
-                                    <meta itemprop="contentUrl" content="<?php echo esc_attr($molecule['post_properties']['logo']); ?>" />
-                                    <meta itemprop="url" content="<?php bloginfo('url'); ?>" />
-                                <?php } else { ?>
-                                    <meta itemprop="url" content="<?php echo esc_attr($molecule['post_properties']['logo']); ?>" />
-                                <?php } ?>
-                            </span>
-                            <meta itemprop="name" content="<?php echo esc_attr($molecule['post_properties']['organization'] ?: get_bloginfo('name')); ?>" />
-                        </span>
-                        <meta itemprop="mainEntityOfPage" content="<?php the_permalink(); ?>" />
-                        <meta itemprop="datePublished" content="<?php echo esc_attr(get_the_date('c')); ?>" />
-                        <meta itemprop="dateModified" content="<?php echo esc_attr(get_the_modified_date('c')); ?>" />
-                    <?php } ?>
+                    <?php
+                        $schema_items[] = [
+                            '@type' => 'ListItem',
+                            'position' => $schema_position + count($schema_items) + 1,
+                            'url' => get_permalink(),
+                            'name' => wp_strip_all_tags(get_the_title()),
+                        ];
+                    ?>
 
                     <?php
                         do_action('components_posts_post_before', $postID, $molecule);
@@ -216,6 +215,14 @@ $key = 0;
         }
 
         MakeitWorkPress\WP_Components\Build::set_loop(false);
+
+        if ($molecule['schema'] && $schema_items) {
+            MakeitWorkPress\WP_Components\Schema::add([
+                '@id' => MakeitWorkPress\WP_Components\Schema::current_url() . '#' . sanitize_html_class($molecule['attributes']['data']['id']),
+                '@type' => 'ItemList',
+                'itemListElement' => $schema_items,
+            ]);
+        }
 
         // An inherited main query should be usable again by the rest of the template
         $molecule['query']->rewind_posts();
