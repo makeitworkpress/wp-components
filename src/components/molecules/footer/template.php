@@ -22,7 +22,7 @@ defined("ABSPATH") or die("Go eat veggies!");
                 foreach ($molecule['sidebars'] as $sidebar => $grid) {
                     if (is_active_sidebar($sidebar)) { ?>
                         <aside class="molecule-footer-sidebar <?php echo esc_attr($grid); ?>">
-                            <?php dynamic_sidebar($sidebar); ?>
+                            <?php MakeitWorkPress\WP_Components\Build::render_trusted(function () use ($sidebar) { dynamic_sidebar($sidebar); }); ?>
                         </aside>
                     <?php }
                 }

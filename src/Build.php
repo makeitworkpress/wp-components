@@ -304,6 +304,28 @@ class Build
     }
 
     /**
+     * Renders content that WordPress renders itself, such as the content of a post or the widgets of a sidebar, outside the untrusted
+     * context of a block. The blocks within this content are sanitized when they are rendered, and the components that plugins
+     * and themes render there with the PHP API are trusted, as everywhere else. Otherwise, such components would be sanitized
+     * when the content is displayed by a block, such as the content block in the template of a block theme.
+     *
+     * @param callable $callback The function that renders the content
+     *
+     * @return mixed The return value of the callback
+     */
+    public static function render_trusted(callable $callback)
+    {
+        $depth = self::$sanitize_depth;
+        self::$sanitize_depth = 0;
+
+        try {
+            return $callback();
+        } finally {
+            self::$sanitize_depth = $depth;
+        }
+    }
+
+    /**
      * Whether components are currently rendered in an untrusted (block) context, and properties should be sanitized
      *
      * @return bool
