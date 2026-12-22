@@ -20,9 +20,13 @@ if (!$content) {
         if (strpos($post->post_content, '<!--more-->') >= 1) {
             global $more;
             $more = 0;
-            $content = wpautop(get_the_content());
+            $content = MakeitWorkPress\WP_Components\Build::render_trusted(function () {
+                return wpautop(get_the_content());
+            });
         } else {
-            $content = wpautop(get_the_excerpt($post));
+            $content = MakeitWorkPress\WP_Components\Build::render_trusted(function () use ($post) {
+                return wpautop(get_the_excerpt($post));
+            });
         }
     } elseif ($atom["type"] == "content") {
         $rendering = &MakeitWorkPress\WP_Components\Components\Atoms\Content::$rendering;
@@ -36,7 +40,10 @@ if (!$content) {
         $rendering[$post_id] = true;
 
         try {
-            $content = apply_filters('the_content', get_the_content());
+            // The blocks of the content are rendered by WordPress, outside the untrusted context of this block
+            $content = MakeitWorkPress\WP_Components\Build::render_trusted(function () {
+                return apply_filters('the_content', get_the_content());
+            });
         } finally {
             unset($rendering[$post_id]);
         }
