@@ -35,14 +35,30 @@ const Header: Component = {
          * Adapts the top-padding for the main section that follows the header, so it won't overlap
          */
         if( header.classList.contains('molecule-header-fixed') ) {
-            const height: number = header.clientHeight;
-            const mainElement = header.nextElementSibling as HTMLElement
+            const mainElement = this.getMain(header);
 
-            if( mainElement.tagName === 'main' || mainElement.tagName === 'MAIN' ) {
-                mainElement.style.paddingTop = height + 'px';
+            if( mainElement ) {
+                mainElement.style.paddingTop = header.clientHeight + 'px';
             }
 
         }
+    },
+
+    /**
+     * Returns the main element that follows the header, if any.
+     * Within block themes, the header is wrapped by its template part, which is followed by the main element.
+     *
+     * @param header HTMLElement The given header
+     */
+    getMain(header: HTMLElement): HTMLElement | null {
+
+        let element: Element | null = header.nextElementSibling;
+
+        if( ! element && header.parentElement && header.parentElement.classList.contains('wp-block-template-part') ) {
+            element = header.parentElement.nextElementSibling;
+        }
+
+        return element && element.tagName === 'MAIN' ? element as HTMLElement : null;
     },
 
     /**

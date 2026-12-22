@@ -6,13 +6,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl, Button } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface SidebarAttributes extends Partial<BaseAttributes> {
   sidebars: string[];
@@ -79,7 +79,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/sidebar" attributes={attributes} />
+      <Preview block="wpc/sidebar" attributes={attributes} />
     </BlockWrapper>
   );
 }

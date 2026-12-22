@@ -32,7 +32,7 @@ class Posts extends Component
         "post_properties" => ["type" => "object", "default" => []], // Properties for each post. See runtime_defaults
         "query" => ["type" => ["object", "null"], "default" => null], // A custom WP_Query. Useful in existing WordPress templates
         "query_args" => ["type" => "object", "default" => []], // Query arguments for retrieving posts
-        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "schema" => ["type" => "boolean", "default" => true], // Adds the posts as ItemList to the structured data (JSON-LD)
         "view" => ["type" => "string", "default" => "list"], // Type of display. Accepts list, grid or a custom class
         "wrapper" => ["type" => "string", "default" => ""], // Wrapper class for posts
     ];
@@ -42,12 +42,8 @@ class Posts extends Component
         return [
             "none" => __("Bummer! No posts found.", WP_COMPONENTS_LANGUAGE),
             "post_properties" => [
-                "attributes" => [
-                    "itemprop" => "blogPost",
-                    "itemscope" => "itemscope",
-                    "itemtype" => "http://schema.org/BlogPosting",
-                ],
-                "blog_schema" => true, // Indicates if we put author and other schema.org data within a blog post
+                "attributes" => [],
+                "blog_schema" => true, // Deprecated: the posts are described as a list (ItemList) in the structured data
                 "content_atoms" => [
                     "content" => ["atom" => "content", "properties" => ["type" => "excerpt"]],
                 ],
@@ -60,7 +56,7 @@ class Posts extends Component
                 "header_atoms" => [
                     "title" => [
                         "atom" => "title",
-                        "properties" => ["attributes" => ["itemprop" => "name headline", "class" => "entry-title"], "tag" => "h2", "link" => "post"],
+                        "properties" => ["attributes" => ["class" => "entry-title"], "tag" => "h2", "link" => "post"],
                     ],
                 ],
                 "image" => ["attributes" => ["class" => "entry-image"], "link" => "post", "size" => "medium", "enlarge" => true],
@@ -87,10 +83,7 @@ class Posts extends Component
             $molecule["attributes"]["data"]["id"] = "molecule-posts";
         }
 
-        $molecule = $this->default_attributes($molecule, [
-            "itemscope" => "itemscope",
-            "itemtype" => "http://schema.org/Blog",
-        ], (bool) $molecule["schema"]);
+        $this->extract_microdata($molecule);
 
         foreach (["ajax" => "ajax", "infinite" => "infinite"] as $option => $class) {
             if ($molecule[$option]) {

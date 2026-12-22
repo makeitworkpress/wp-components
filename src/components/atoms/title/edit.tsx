@@ -61,7 +61,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             )}
           />
           <ToggleControl
-            label={__("Enable Schema Markup", "wp-components")}
+            label={__("Add to Structured Data (JSON-LD)", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
           />
@@ -77,7 +77,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         tagName={TagName}
         value={title}
         onChange={(value: string) => setAttributes({ title: value })}
-        placeholder={__("Enter title...", "wp-components")}
+        placeholder={__("Title of the current post, or enter a custom title", "wp-components")}
         allowedFormats={["core/bold", "core/italic"]}
       />
     </BlockWrapper>

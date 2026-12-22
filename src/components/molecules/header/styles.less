@@ -62,6 +62,11 @@
     }
 }
 
+// Within block themes, the header is wrapped by its template part
+.wp-block-template-part:has(> .molecule-header-transparent) + .main {
+    padding-top: 0 !important;
+}
+
 .molecule-header-atoms {
     line-height: 80px;
     .molecule-header-shrink & {

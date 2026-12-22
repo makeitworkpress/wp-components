@@ -2,6 +2,8 @@
 namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Build;
+use MakeitWorkPress\WP_Components\Schema;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -39,7 +41,7 @@ class Logo extends Component
         "mobile" => self::IMAGE_SCHEMA, // The logo for mobile display
         "mobile_transparent" => self::IMAGE_SCHEMA,
         "mode" => ["type" => "string", "default" => "logo", "enum" => ["logo", "title"]], // Displays the site logo or the site title
-        "schema" => ["type" => "boolean", "default" => true],
+        "schema" => ["type" => "boolean", "default" => true], // Describes the organization (or person) of the site with its logo in the structured data (JSON-LD)
         "size" => ["type" => "string", "default" => "medium"],
         "tablet" => self::IMAGE_SCHEMA, // The logo for tablet display
         "tablet_transparent" => self::IMAGE_SCHEMA,
@@ -60,10 +62,48 @@ class Logo extends Component
     protected function prepare_attributes(array $atom): array
     {
         $atom = $this->default_attributes($atom, ["href" => esc_url(home_url("/"))]);
+        $microdata = $this->extract_microdata($atom);
 
-        return $this->default_attributes($atom, [
-            "itemscope" => "itemscope",
-            "itemtype" => "http://schema.org/Organization",
-        ], (bool) $atom["schema"]);
+        // Without a logo, such as the default of the block attribute, the custom logo of the site is used
+        if (empty($atom["default"]) || (is_array($atom["default"]) && empty($atom["default"]["src"]))) {
+            $custom_logo = get_theme_mod("custom_logo");
+            $atom["default"] = is_numeric($custom_logo) && $custom_logo ? (int) $custom_logo : $atom["default"];
+        }
+
+        // A logo block of a site without a logo shows the site title, so it still links to the homepage
+        if (Build::is_sanitizing() && $atom["mode"] === "logo" && !self::get_image_url($atom["default"])) {
+            $atom["mode"] = "title";
+        }
+
+        if ($atom["schema"]) {
+            // A person can be passed as (former microdata) itemtype, otherwise the site represents an organization
+            $type = isset($microdata["itemtype"]) && preg_match("#schema\.org/Person$#", (string) $microdata["itemtype"]) ? "Person" : "Organization";
+
+            Schema::add([
+                "@id" => Schema::publisher_id(),
+                "@type" => apply_filters("components_schema_publisher_type", $type),
+                "name" => wp_strip_all_tags((string) $atom["title"]),
+                "url" => (string) $atom["url"],
+                $type === "Person" ? "image" : "logo" => self::get_image_url($atom["default"]),
+            ]);
+        }
+
+        return $atom;
+    }
+
+    /**
+     * Returns the url of a logo, which is an attachment id or an array with a src
+     *
+     * @param mixed $logo The logo
+     *
+     * @return string The url, or an empty string if there is no logo
+     */
+    private static function get_image_url($logo): string
+    {
+        if (is_numeric($logo) && $logo) {
+            return (string) wp_get_attachment_image_url((int) $logo, "full");
+        }
+
+        return is_array($logo) && !empty($logo["src"]) ? (string) $logo["src"] : "";
     }
 }

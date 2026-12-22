@@ -18,6 +18,7 @@ src/
   Blocks.php      Registers block categories and a block per component
   Ajax.php        Ajax actions (public_rate, public_search)
   Props.php       Property helpers: camelCase conversion, attributes, defaults, sanitization
+  Schema.php      Collects the structured data of components and prints it as one JSON-LD graph in wp_footer
   includes/functions.php   Global helper functions (wpc_atom, wpc_molecule, wpc_attributes, wpc_multi_parse)
   assets/         Shared TypeScript (scripts/, editor/ for block UI) and LESS, version.php (generated)
   components/
@@ -60,7 +61,13 @@ build.mjs         esbuild + less build
   * `"delegate" => true` – nested component properties, sanitized by the nested component.
 * `protected static function runtime_defaults(): array` – defaults that need WordPress at runtime (translations, `get_the_ID()`, `$wp_query`). They only apply when the key is missing, as in 1.x.
 * `protected static $merge_deep = false` – for components that used `wp_parse_args` in 1.x. Changing this changes how nested arrays merge, so don't.
-* `default_attributes($props, $attributes, $enabled)` – set HTML attributes (such as schema `itemprop`) only if not given, and remove them when disabled.
+* `default_attributes($props, $attributes, $enabled)` – set HTML attributes only if not given, and remove them when disabled.
+* `public static $inner_blocks = true` – for blocks with inner blocks (header, footer, section). The rendered inner blocks are passed by `Blocks` as the `inner_blocks` property (never from attributes) and echoed where the atoms are displayed. The `edit.tsx` exports `save` (`saveInnerBlocks`) and uses `InnerBlocksArea`.
+
+### Structured data
+* Components describe structured data as JSON-LD through `Schema`, never with microdata. `extract_microdata($props)` removes `itemprop`, `itemscope` and `itemtype` from the attributes and returns them, so values that developers passed (such as `itemprop` `dateModified` on a date, or `itemtype` Person on a logo) can still be used.
+* Data of a post is added with `Schema::post($post, $properties)`, only when `Schema::is_post_context($post)` (the main post on singular pages, or the post within a loop) and the `schema` property is enabled. The posts molecule describes its posts as an `ItemList` and disables `schema` for the atoms within the posts.
+* Other nodes use a stable `@id`, such as `Schema::publisher_id()` or `Schema::current_url() . "#breadcrumb"`, so they are merged instead of duplicated.
 * Use `WP_COMPONENTS_LANGUAGE` as text domain.
 
 ### Templates
@@ -91,7 +98,7 @@ Intentional 2.0 changes are listed in README "Upgrading from 1.x". Add to that l
 * **PHP API = trusted developer input.** It is not sanitized (as in 1.x). Templates must still escape on output.
 * **Block path = untrusted (post content, editable by contributors).** `Build::render_block()` enables sanitization against `$atts`, including nested components. Any new property needs a correct schema (`url`, `rich`, enum) or it is sanitized with `sanitize_text_field`.
 * `attributes` keys are restricted to `[a-zA-Z0-9_\-:.]` and values are escaped with `esc_attr` by `Props::attributes()`.
-* In the block path, every `attributes` array (also nested, e.g. `post_properties.attributes`) passes `Props::sanitize_html_attributes()`: an allowlist (`Props::BLOCK_ALLOWED_ATTRIBUTES` + `aria-*`/`data-*`, filter `components_block_allowed_attributes`) that keeps microdata (`itemprop`, `itemscope`, `itemtype`, `itemid`, `itemref`), sanitizes `href` with `esc_url_raw` and `style` with `safecss_filter_attr`.
+* In the block path, every `attributes` array (also nested, e.g. `post_properties.attributes`) passes `Props::sanitize_html_attributes()`: an allowlist (`Props::BLOCK_ALLOWED_ATTRIBUTES` + `aria-*`/`data-*`, filter `components_block_allowed_attributes`) that keeps microdata attributes (`itemprop`, `itemscope`, `itemtype`, `itemid`, `itemref`) for custom markup, sanitizes `href` with `esc_url_raw` and `style` with `safecss_filter_attr`.
 * Properties that reach files, queries, meta or scripts need extra validation in `prepare_attributes()` when `Build::is_sanitizing()`, as done for comments `template`, meta `key`/`id`, map `id`/`styles`, menu `args` and posts `query`/`query_args`.
 * Give properties that are printed as html tag names (or other fixed options) an `enum`: the sanitizer replaces values outside the enum with the default.
 * Components without `$block` (`callback`, `string`) are PHP-only: `Build` refuses to render them while sanitizing, also when nested. Render nested components with `Build::nested($item, 'atom'|'molecule')`, which skips items that are not formatted properly.
@@ -102,9 +109,9 @@ Intentional 2.0 changes are listed in README "Upgrading from 1.x". Add to that l
 * `Build::error()` only outputs messages when `WP_DEBUG` is on; it always fires `components_error`.
 
 ## Block editor
-* `build.mjs` creates a virtual entry per component with an `edit.tsx`, which calls `wp.blocks.registerBlockType("wpc/{name}", { edit, save: () => null })` unless it is already registered. Output: `public/blocks/wpc-{name}-edit.min.js`.
+* `build.mjs` creates a virtual entry per component with an `edit.tsx`, which calls `wp.blocks.registerBlockType("wpc/{name}", { edit, save })` unless it is already registered. `save` is the `save` export of the `edit.tsx` (for inner blocks), or `() => null`. Output: `public/blocks/wpc-{name}-edit.min.js`.
 * WordPress packages and React are externals (`window.wp.*`, `window.React`); script dependencies are declared in `Blocks.php`.
-* Shared editor UI lives in `src/assets/scripts/editor` (`BaseAttributesPanel`, `BlockWrapper`). Use `exclude` on `BaseAttributesPanel` when a component redefines a base attribute (e.g. boolean `grid` in list and section).
+* Shared editor UI lives in `src/assets/scripts/editor` (`BaseAttributesPanel`, `BlockWrapper`, `Preview`, `InnerBlocksArea`). Use `Preview` instead of `ServerSideRender`: it shows a placeholder when a block has nothing to display, such as post blocks in the templates of the site editor. Use `exclude` on `BaseAttributesPanel` when a component redefines a base attribute (e.g. boolean `grid` in list and section).
 * Attribute names and types in `edit.tsx` must match `$atts` in PHP, or block validation/REST schema checks fail.
 
 ## Front-end scripts

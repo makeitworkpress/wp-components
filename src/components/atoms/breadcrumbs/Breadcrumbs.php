@@ -22,6 +22,7 @@ class Breadcrumbs extends Component
     public static $atts = [
         "archive" => ["type" => ["boolean", "object"], "default" => false], // Shows the post archive link for posts. Also accepts a ['title' => '', 'url' => ''] array
         "home" => ["type" => "string", "default" => ""], // Text for the homepage link
+        "schema" => ["type" => "boolean", "default" => true], // Adds the breadcrumbs to the structured data (JSON-LD) as BreadcrumbList
         "seperator" => ["type" => "string", "default" => "&rsaquo;"], // The seperator between breadcrumbs
         "taxonomy" => ["type" => ["boolean", "string"], "default" => false], // Shows the terms of a post. True takes the first taxonomy of a post, a string a specific taxonomy
         "locations" => ["type" => "object", "default" => []], // The titles per location, keyed by the is_{location} conditional
@@ -53,10 +54,9 @@ class Breadcrumbs extends Component
 
     protected function prepare_attributes(array $atom): array
     {
-        return $this->default_attributes($atom, [
-            "itemscope" => "itemscope",
-            "itemtype" => "http://schema.org/Breadcrumb",
-        ]);
+        $this->extract_microdata($atom);
+
+        return $atom;
     }
 
     /**

@@ -5,6 +5,7 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
@@ -12,7 +13,6 @@ const { __ } = wp.i18n;
 const { InspectorControls, MediaUpload } = wp.blockEditor;
 const { PanelBody, TextControl, SelectControl, ToggleControl, Button } =
   wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface ImageAttributes extends Partial<BaseAttributes> {
   enlarge: boolean;
@@ -73,7 +73,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
             onChange={(value: boolean) => setAttributes({ enlarge: value })}
           />
           <ToggleControl
-            label={__("Enable Schema Markup", "wp-components")}
+            label={__("Add to Structured Data (JSON-LD)", "wp-components")}
             checked={schema}
             onChange={(value: boolean) => setAttributes({ schema: value })}
           />
@@ -85,7 +85,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/image" attributes={attributes} />
+      <Preview block="wpc/image" attributes={attributes} />
     </BlockWrapper>
   );
 }

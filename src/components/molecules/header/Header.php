@@ -10,6 +10,8 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Header extends Component
 {
+    public static $inner_blocks = true;
+
     public static $block = [
         "name" => "wpc/header",
         "title" => "Header",
@@ -65,10 +67,7 @@ class Header extends Component
     {
         $molecule["attributes"]["class"] .= " molecule-header-top";
 
-        $molecule = $this->default_attributes($molecule, [
-            "itemscope" => "itemscope",
-            "itemtype" => "http://schema.org/WPHeader",
-        ]);
+        $this->extract_microdata($molecule);
 
         foreach (["fixed", "headroom", "shrink", "transparent"] as $option) {
             if ($molecule[$option]) {

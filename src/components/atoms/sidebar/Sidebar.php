@@ -25,9 +25,8 @@ class Sidebar extends Component
 
     protected function prepare_attributes(array $atom): array
     {
-        return $this->default_attributes($atom, [
-            "itemscope" => "itemscope",
-            "itemtype" => "http://www.schema.org/WPSideBar",
-        ]);
+        $this->extract_microdata($atom);
+
+        return $atom;
     }
 }

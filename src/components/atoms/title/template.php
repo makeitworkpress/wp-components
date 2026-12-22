@@ -12,7 +12,7 @@ if (!$atom["title"]) {
 } ?>
 <<?php echo tag_escape($atom["tag"]); ?> <?php echo $attributes; ?>>
     <?php if ($atom["link"]) { ?>
-        <a href="<?php echo esc_url($atom["link"]); ?>" rel="bookmark" <?php if ($atom["schema"]) { ?>itemprop="url"<?php } ?> title="<?php echo esc_attr(wp_strip_all_tags($atom["title"])); ?>">
+        <a href="<?php echo esc_url($atom["link"]); ?>" rel="bookmark" title="<?php echo esc_attr(wp_strip_all_tags($atom["title"])); ?>">
     <?php } ?>
         <?php echo wp_kses_post($atom["title"]); ?>
     <?php if ($atom["link"]) { ?>

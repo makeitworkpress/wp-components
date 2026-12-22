@@ -5,13 +5,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl, ToggleControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface BreadcrumbsAttributes extends Partial<BaseAttributes> {
   archive: boolean;
@@ -64,7 +64,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/breadcrumbs" attributes={attributes} />
+      <Preview block="wpc/breadcrumbs" attributes={attributes} />
     </BlockWrapper>
   );
 }

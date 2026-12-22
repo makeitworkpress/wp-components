@@ -6,13 +6,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, TextControl, ToggleControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface ScrollAttributes extends Partial<BaseAttributes> {
   icon: string;
@@ -58,7 +58,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/scroll" attributes={attributes} />
+      <Preview block="wpc/scroll" attributes={attributes} />
     </BlockWrapper>
   );
 }

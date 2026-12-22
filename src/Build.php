@@ -221,15 +221,23 @@ class Build
      *
      * @param string $component  The component name
      * @param string $type       The type, either atom or molecule
-     * @param array  $attributes The block attributes
+     * @param array  $attributes   The block attributes
+     * @param string $inner_blocks The rendered inner blocks, for components that support them (see Component::$inner_blocks)
      *
      * @return string The rendered component
      */
-    public static function render_block(string $component, string $type, array $attributes = []): string
+    public static function render_block(string $component, string $type, array $attributes = [], string $inner_blocks = ""): string
     {
         $properties = array_filter($attributes, function ($value) {
             return $value !== "" && $value !== null && $value !== [];
         });
+
+        // The rendered inner blocks are passed by WordPress, and can never be set through the (untrusted) block attributes
+        unset($properties["inner_blocks"]);
+
+        if ($inner_blocks !== "") {
+            $properties["inner_blocks"] = $inner_blocks;
+        }
 
         self::$sanitize_depth++;
 

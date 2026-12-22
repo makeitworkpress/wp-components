@@ -2,6 +2,7 @@
 namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Schema;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -21,7 +22,7 @@ class Title extends Component
 
     public static $atts = [
         "link" => ["type" => "string", "default" => "", "url" => true], // Custom link or 'post' to link to the post directly
-        "schema" => ["type" => "boolean", "default" => true], // If microdata is rendered or not
+        "schema" => ["type" => "boolean", "default" => true], // Adds the title as headline to the structured data (JSON-LD) of the post
         "tag" => ["type" => "string", "default" => "h1", "enum" => ["h1", "h2", "h3", "h4", "h5", "h6"]],
         "title" => ["type" => "string", "default" => "", "rich" => true], // Defaults to the title of the current post
     ];
@@ -34,7 +35,15 @@ class Title extends Component
     protected function prepare_attributes(array $atom): array
     {
         $atom["link"] = $atom["link"] == "post" ? esc_url(get_permalink()) : esc_url($atom["link"]);
+        $this->extract_microdata($atom);
 
-        return $this->default_attributes($atom, ["itemprop" => "name"], (bool) $atom["schema"]);
+        // Only the title of the post itself is its headline, not a custom title
+        $title = wp_strip_all_tags((string) $atom["title"]);
+
+        if ($atom["schema"] && $title && Schema::is_post_context() && $title === wp_strip_all_tags(get_the_title())) {
+            Schema::post(null, ["headline" => $title]);
+        }
+
+        return $atom;
     }
 }

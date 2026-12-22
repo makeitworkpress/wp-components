@@ -32,7 +32,7 @@ class Slider extends Component
                 "speed" => 500, // Speed of animation
             ],
         ], // Tiny Slider options
-        "schema" => ["type" => "boolean", "default" => true],
+        "schema" => ["type" => "boolean", "default" => true], // Deprecated: slides are not part of the structured data
         "scroll" => ["type" => ["boolean", "object"], "default" => false], // Adds a scroll down button. Also accepts the properties for the scroll atom
         "slides" => [
             "type" => "array",

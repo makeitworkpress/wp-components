@@ -2,6 +2,7 @@
 namespace MakeitWorkPress\WP_Components\Components\Atoms;
 
 use MakeitWorkPress\WP_Components\Components\Component;
+use MakeitWorkPress\WP_Components\Schema;
 
 defined("ABSPATH") or die("Go eat veggies!");
 
@@ -29,7 +30,7 @@ class Author extends Component
         "job_title" => ["type" => "string", "default" => ""],
         "name" => ["type" => "string", "default" => ""],
         "prepend" => ["type" => "string", "default" => ""], // Prepend the author name with a custom description
-        "schema" => ["type" => "boolean", "default" => true], // If schema microdata are used or not
+        "schema" => ["type" => "boolean", "default" => true], // Adds the author to the structured data (JSON-LD) of the post
         "url" => ["type" => "string", "default" => "", "url" => true],
     ];
 
@@ -48,10 +49,19 @@ class Author extends Component
 
     protected function prepare_attributes(array $atom): array
     {
-        return $this->default_attributes($atom, [
-            "itemprop" => "author",
-            "itemscope" => "itemscope",
-            "itemtype" => "http://schema.org/Person",
-        ], (bool) $atom["schema"]);
+        $this->extract_microdata($atom);
+
+        if ($atom["schema"] && Schema::is_post_context()) {
+            Schema::post(null, [
+                "author" => [
+                    "@type" => "Person",
+                    "name" => wp_strip_all_tags((string) $atom["name"]),
+                    "url" => (string) $atom["url"],
+                    "jobTitle" => wp_strip_all_tags((string) $atom["job_title"]),
+                ],
+            ]);
+        }
+
+        return $atom;
     }
 }

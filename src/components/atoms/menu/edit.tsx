@@ -5,13 +5,13 @@ import {
   BaseAttributesPanel,
   BaseAttributes,
   BlockWrapper,
+  Preview,
 } from "@scripts/editor";
 
 const wp = (window as any).wp;
 const { __ } = wp.i18n;
 const { InspectorControls } = wp.blockEditor;
 const { PanelBody, SelectControl, ToggleControl } = wp.components;
-const ServerSideRender = wp.serverSideRender;
 
 interface MenuAttributes extends Partial<BaseAttributes> {
   collapse: boolean;
@@ -82,7 +82,7 @@ export default function Edit({ attributes, setAttributes }: EditProps) {
         />
       </InspectorControls>
 
-      <ServerSideRender httpMethod="POST" block="wpc/menu" attributes={attributes} />
+      <Preview block="wpc/menu" attributes={attributes} />
     </BlockWrapper>
   );
 }
