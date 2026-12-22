@@ -205,6 +205,18 @@ final class Schema
     }
 
     /**
+     * Returns text for structured data: without html tags and with decoded entities, such as for titles
+     *
+     * @param mixed $text The text
+     *
+     * @return string The text
+     */
+    public static function text($text): string
+    {
+        return trim(html_entity_decode(wp_strip_all_tags((string) $text), ENT_QUOTES | ENT_HTML5, get_bloginfo("charset") ?: "UTF-8"));
+    }
+
+    /**
      * Returns a reference to a node
      *
      * @param string $id The @id of the node
@@ -236,10 +248,16 @@ final class Schema
             return;
         }
 
+        // Encodes floats with their shortest representation, such as 4.2 instead of 4.2000000000000002
+        $precision = ini_get("serialize_precision");
+        @ini_set("serialize_precision", "-1");
+
         $json = wp_json_encode(
             ["@context" => self::CONTEXT, "@graph" => array_values($graph)],
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP,
         );
+
+        @ini_set("serialize_precision", (string) $precision);
 
         if ($json) {
             echo '<script type="application/ld+json" class="components-schema">' . $json . "</script>";

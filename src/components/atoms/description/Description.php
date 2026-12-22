@@ -33,7 +33,7 @@ class Description extends Component
 
         // On singular pages, a description describes the post, such as a subtitle. Archive descriptions are not part of a post.
         if ($atom["schema"] && $atom["description"] && is_singular() && Schema::is_post_context()) {
-            Schema::post(null, ["description" => wp_strip_all_tags((string) $atom["description"])]);
+            Schema::post(null, ["description" => Schema::text($atom["description"])]);
         }
 
         return $atom;

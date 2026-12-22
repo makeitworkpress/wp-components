@@ -136,7 +136,7 @@ $key = 0;
                             '@type' => 'ListItem',
                             'position' => $schema_position + count($schema_items) + 1,
                             'url' => get_permalink(),
-                            'name' => wp_strip_all_tags(get_the_title()),
+                            'name' => MakeitWorkPress\WP_Components\Schema::text(get_the_title()),
                         ];
                     ?>
 

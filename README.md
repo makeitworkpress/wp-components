@@ -188,7 +188,7 @@ Schema::add( ['@id' => Schema::current_url() . '#webpage', '@type' => 'WebPage',
 Schema::post( get_the_ID(), ['wordCount' => 1200] );
 ```
 
-Nodes with the same `@id` are merged: existing values are kept and lists are combined. `Schema::get()`, `Schema::get_nodes()` and `Schema::remove()` give access to the graph. Structured data is not collected in the admin, for ajax requests, feeds and REST requests (such as block editor previews).
+Nodes with the same `@id` are merged: existing values are kept and lists are combined. `Schema::get()`, `Schema::get_nodes()` and `Schema::remove()` give access to the graph. Use `Schema::text()` for texts, such as titles: it removes html tags and decodes entities. Structured data is not collected in the admin, for ajax requests, feeds and REST requests (such as block editor previews).
 
 &nbsp;
 ## Hooks

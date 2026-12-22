@@ -40,8 +40,8 @@ class Video extends Component
         if ($atom["schema"] && $atom["name"]) {
             $video = [
                 "@type" => "VideoObject",
-                "name" => wp_strip_all_tags((string) $atom["name"]),
-                "description" => wp_strip_all_tags((string) $atom["description"]),
+                "name" => Schema::text($atom["name"]),
+                "description" => Schema::text($atom["description"]),
                 "uploadDate" => (string) $atom["date"],
                 "thumbnailUrl" => (string) $atom["thumbnail"],
                 "contentUrl" => is_string($atom["video"]) && strpos($atom["video"], "http") === 0 ? esc_url_raw($atom["video"]) : "",
