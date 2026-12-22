@@ -76,6 +76,9 @@ class Boot
         // Collects the structured data of components and outputs it as JSON-LD
         Schema::init((bool) $this->configurations["schema"]);
 
+        // The Part Styles panel and its styles, also used by the blocks of plugins
+        Parts::init();
+
         // Register Hooks
         $this->hook();
     }
