@@ -10,6 +10,18 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class ListAtom extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "items" => ["label" => "Items", "selector" => '.components-list-item', "supports" => self::PART_BOX],
+        "icons" => ["label" => "Icons", "selector" => '.components-list-item > i', "supports" => self::PART_TEXT],
+        "titles" => ["label" => "Titles", "selector" => '.components-list-item-title', "supports" => self::PART_TEXT],
+        "title-links" => ["label" => "Title Links", "selector" => '.components-list-item-title a', "supports" => ["color"]],
+        "text" => ["label" => "Text", "selector" => '.components-list-item-content p', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/list",
         "title" => "List",

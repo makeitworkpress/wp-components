@@ -10,6 +10,19 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Footer extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "sidebars" => ["label" => "Widget Area", "selector" => '.molecule-footer-sidebars', "supports" => self::PART_BOX],
+        "widget-titles" => ["label" => "Widget Titles", "selector" => '.molecule-footer-sidebars .widget-title, .molecule-footer-sidebars .widgettitle', "supports" => self::PART_TEXT],
+        "socket" => ["label" => "Socket", "selector" => '.molecule-footer-socket', "supports" => self::PART_BOX],
+        "container" => ["label" => "Container", "selector" => '.components-container', "supports" => self::PART_BOX],
+        "links" => ["label" => "Links", "selector" => 'a:not(.wp-element-button):not(.atom-button)', "supports" => ["color"]],
+        "links-hover" => ["label" => "Links (hover)", "selector" => 'a:not(.wp-element-button):not(.atom-button):hover', "supports" => ["color"]],
+    ];
     public static $inner_blocks = true;
 
     public static $block = [

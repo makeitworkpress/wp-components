@@ -47,6 +47,7 @@ class Blocks
     {
         add_action("init", [$this, "register_blocks"]);
         add_filter("block_categories_all", [$this, "register_categories"]);
+        add_action("enqueue_block_editor_assets", [$this, "enqueue_editor_styles"]);
 
         // The post template of the query loop block renders a loop of posts
         add_filter("pre_render_block", [$this, "start_post_template_loop"], PHP_INT_MAX, 2);
@@ -111,6 +112,24 @@ class Blocks
     }
 
     /**
+     * Adds the styles for the interface of the Part Styles panel in the block editor
+     */
+    public function enqueue_editor_styles(): void
+    {
+        wp_register_style("wpc-editor-ui", false, [], WP_COMPONENTS_VERSION);
+        wp_enqueue_style("wpc-editor-ui");
+        wp_add_inline_style(
+            "wpc-editor-ui",
+            ".wpc-part-item{grid-column:1/-1}.wpc-part-item .components-dropdown{display:block;width:100%}" .
+                ".wpc-part-toggle.components-button{width:100%;gap:8px;justify-content:flex-start;box-shadow:inset 0 0 0 1px #ddd}" .
+                ".wpc-part-swatch{flex-shrink:0;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}" .
+                ".wpc-part-label{flex:1;text-align:left}" .
+                ".wpc-part-count{min-width:18px;padding:0 5px;border-radius:9px;background:#1e1e1e;color:#fff;font-size:11px;line-height:18px;text-align:center}" .
+                ".wpc-part-controls{display:grid;gap:16px;width:260px}",
+        );
+    }
+
+    /**
      * Registers all WPC blocks.
      */
     public function register_blocks(): void
@@ -158,6 +177,15 @@ class Blocks
                 true,
             );
             $settings["editor_script"] = $script_handle;
+
+            // The parts of the block that can be styled, used by the Part Styles panel of the editor
+            if ($class::get_parts()) {
+                wp_add_inline_script(
+                    $script_handle,
+                    "window.wpcParts = window.wpcParts || {}; window.wpcParts[" . wp_json_encode($settings["name"]) . "] = " . wp_json_encode($class::get_parts()) . ";",
+                    "before",
+                );
+            }
         }
 
         $settings["api_version"] = $settings["api_version"] ?? 3;

@@ -10,6 +10,14 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class ArchiveTitle extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "highlight" => ["label" => "Highlighted Text", "selector" => 'span', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/archive-title",
         "title" => "Archive Title",

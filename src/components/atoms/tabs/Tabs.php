@@ -10,6 +10,19 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Tabs extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "navigation" => ["label" => "Navigation", "selector" => '.atom-tabs-navigation', "supports" => self::PART_BOX],
+        "tabs" => ["label" => "Tabs", "selector" => '.atom-tabs-navigation .atom-tab', "supports" => self::PART_BUTTON],
+        "tabs-hover" => ["label" => "Tabs (hover)", "selector" => '.atom-tabs-navigation .atom-tab:hover', "supports" => self::PART_STATE],
+        "tab-active" => ["label" => "Active Tab", "selector" => '.atom-tabs-navigation .atom-tab.active', "supports" => self::PART_STATE],
+        "content" => ["label" => "Content", "selector" => '.atom-tabs-content', "supports" => self::PART_BOX],
+        "text" => ["label" => "Text", "selector" => '.atom-tabs-content section', "supports" => self::PART_TEXT],
+    ];
     protected static $merge_deep = false;
 
     public static $block = [

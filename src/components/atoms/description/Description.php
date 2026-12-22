@@ -11,6 +11,14 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Description extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "links" => ["label" => "Links", "selector" => 'a', "supports" => ["color"]],
+    ];
     public static $block = [
         "name" => "wpc/description",
         "title" => "Description",

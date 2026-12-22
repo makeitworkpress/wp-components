@@ -6,7 +6,10 @@
  * - Color (text, background)
  * - Border
  * - Dimensions
+ * And renders the Part Styles panel for blocks with parts, such as the links of a menu (see PartStyles).
  */
+import PartStyles from "./PartStyles";
+
 const wp = (window as any).wp;
 const { useBlockProps } = wp.blockEditor;
 
@@ -44,5 +47,10 @@ export default function BlockWrapper({
       : "wpc-block-wrapper",
   });
 
-  return <div {...blockProps}>{children}</div>;
+  return (
+    <div {...blockProps}>
+      {children}
+      <PartStyles />
+    </div>
+  );
 }

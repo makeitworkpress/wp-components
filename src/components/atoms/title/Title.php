@@ -11,6 +11,15 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Title extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "link" => ["label" => "Link", "selector" => 'a', "supports" => ["color"]],
+        "link-hover" => ["label" => "Link (hover)", "selector" => 'a:hover', "supports" => ["color"]],
+    ];
     public static $block = [
         "name" => "wpc/title",
         "title" => "Title",

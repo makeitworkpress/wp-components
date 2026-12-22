@@ -11,6 +11,14 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Date extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "icon" => ["label" => "Icon", "selector" => 'i', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/date",
         "title" => "Date",

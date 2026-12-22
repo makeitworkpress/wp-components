@@ -10,6 +10,16 @@ defined("ABSPATH") or die("Go eat veggies!");
  */
 class Button extends Component
 {
+
+    /**
+     * The parts that can be styled in the block editor, see Component::$parts
+     * @access public
+     */
+    public static $parts = [
+        "hover" => ["label" => "Button (hover)", "selector" => '&:hover', "supports" => self::PART_STATE],
+        "label" => ["label" => "Label", "selector" => '.atom-button-label', "supports" => self::PART_TEXT],
+        "icon" => ["label" => "Icon", "selector" => 'i', "supports" => self::PART_TEXT],
+    ];
     public static $block = [
         "name" => "wpc/button",
         "title" => "Button",
